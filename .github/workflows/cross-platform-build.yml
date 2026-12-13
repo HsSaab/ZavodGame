@@ -1,0 +1,55 @@
+name: Build Maze, Reversi and Retro10
+on:
+  push:
+    branches: [cross-platform-build]
+    paths:
+      - Maze.zip
+      - Reversi.zip
+      - Retro10.zip
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libsdl2-dev python3 unzip zip
+      - name: Install Emscripten 4.0.10
+        run: |
+          git clone --depth 1 --branch 4.0.10 https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+          "$RUNNER_TEMP/emsdk/emsdk" install 4.0.10
+          "$RUNNER_TEMP/emsdk/emsdk" activate 4.0.10
+      - name: Extract and build
+        shell: bash
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          mkdir -p "$RUNNER_TEMP/projects" "$RUNNER_TEMP/output"
+          for name in Maze Reversi Retro10; do
+            test -f "$name.zip"
+            unzip -q "$name.zip" -d "$RUNNER_TEMP/projects"
+          done
+          cd "$RUNNER_TEMP/projects"
+          for project in Maze Reversi Retro10/*/; do
+            [ -f "$project/Makefile" ] || continue
+            echo "::group::$project"
+            make -C "$project" -j2 all test
+            make -C "$project" smoke
+            make -C "$project" web
+            test -s "$project/build/web/index.html"
+            rm -rf "$project/build/vendor" "$project/build/lua" "$project/build/lua_scripts.h" "$project/build/linux/main.o"
+            echo "::endgroup::"
+          done
+          for name in Maze Reversi Retro10; do
+            zip -qr "$RUNNER_TEMP/output/${name}_Linux_Web.zip" "$name"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Linux-Web-Builds
+          path: ${{ runner.temp }}/output/*.zip
+          if-no-files-found: error
