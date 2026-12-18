@@ -1,0 +1,75 @@
+name: Factory Grid Windows x64
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install UCRT64 compiler and SDL2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-SDL2
+      - name: Compile and collect runtime libraries
+        shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          g++ -std=c++20 -O2 -Wall -Wextra -static-libgcc -static-libstdc++ src/main.cpp -o dist/FactoryGrid.exe -lSDL2
+          # Include the imported UCRT64 DLLs recursively.
+          declare -A scanned
+          while true; do
+            changed=0
+            for binary in dist/*.{exe,dll}; do
+              [[ -f "$binary" ]] || continue
+              [[ -z "${scanned[$binary]:-}" ]] || continue
+              scanned["$binary"]=1
+              changed=1
+              while IFS= read -r dll; do
+                source=$(find /ucrt64/bin -maxdepth 1 -iname "$dll" -print -quit)
+                if [[ -n "$source" && ! -f "dist/$(basename "$source")" ]]; then
+                  cp "$source" dist/
+                fi
+              done < <(objdump -p "$binary" | awk '/DLL Name:/{print $3}')
+            done
+            [[ "$changed" -eq 1 ]] || break
+          done
+          cp FONT-LICENSE.txt dist/
+          cp README.md dist/
+          mkdir -p dist/licenses
+          for package in SDL2 gcc libwinpthread; do
+            if [[ -d "/ucrt64/share/licenses/$package" ]]; then
+              cp -r "/ucrt64/share/licenses/$package" "dist/licenses/"
+            fi
+          done
+          printf 'Factory Grid v0.1 | Windows x64\nExtract ALL files to one directory.\nRun FactoryGrid.exe directly.\nNo compiler or MSYS2 required.\n' > dist/START.txt
+          ls -lh dist
+      - name: Run existing automated smoke test on Windows
+        shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          mkdir -p smoke
+          cd smoke
+          SDL_VIDEODRIVER=dummy SDL_RENDER_DRIVER=software ../dist/FactoryGrid.exe --test
+          test -f start.ppm
+          test -f choice.ppm
+          test -f route3.ppm
+      - name: Upload portable Windows game
+        uses: actions/upload-artifact@v4
+        with:
+          name: FactoryGrid-0.1-Windows-x64
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
