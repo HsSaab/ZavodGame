@@ -22,7 +22,7 @@ jobs:
           install: >-
             mingw-w64-ucrt-x86_64-gcc
             mingw-w64-ucrt-x86_64-SDL2
-            mingw-w64-ucrt-x86_64-SDL3
+            mingw-w64-ucrt-x86_64-sdl3
       - name: Compile and collect runtime libraries
         shell: msys2 {0}
         run: |
@@ -54,7 +54,7 @@ jobs:
           cp FONT-LICENSE.txt dist/
           cp README.md dist/
           mkdir -p dist/licenses
-          for package in SDL2 SDL3 sdl2-compat gcc libwinpthread; do
+          for package in SDL2 SDL3 sdl3 sdl2-compat gcc libwinpthread; do
             if [[ -d "/ucrt64/share/licenses/$package" ]]; then
               cp -r "/ucrt64/share/licenses/$package" "dist/licenses/"
             fi
