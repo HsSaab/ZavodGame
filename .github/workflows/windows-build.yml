@@ -14,7 +14,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Install UCRT64 compiler and SDL2
+      - name: Install UCRT64 compiler and SDL runtimes
         uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64
@@ -22,12 +22,17 @@ jobs:
           install: >-
             mingw-w64-ucrt-x86_64-gcc
             mingw-w64-ucrt-x86_64-SDL2
+            mingw-w64-ucrt-x86_64-SDL3
       - name: Compile and collect runtime libraries
         shell: msys2 {0}
         run: |
           set -euo pipefail
           mkdir -p dist
           g++ -std=c++20 -O2 -Wall -Wextra -static-libgcc -static-libstdc++ src/main.cpp -o dist/FactoryGrid.exe -lSDL2
+          # SDL2 compatibility loads SDL3 dynamically (not listed in PE imports).
+          sdl3=$(find /ucrt64/bin -maxdepth 1 -iname 'SDL3.dll' -print -quit)
+          test -n "$sdl3"
+          cp "$sdl3" dist/
           # Include the imported UCRT64 DLLs recursively.
           declare -A scanned
           while true; do
@@ -49,27 +54,36 @@ jobs:
           cp FONT-LICENSE.txt dist/
           cp README.md dist/
           mkdir -p dist/licenses
-          for package in SDL2 gcc libwinpthread; do
+          for package in SDL2 SDL3 sdl2-compat gcc libwinpthread; do
             if [[ -d "/ucrt64/share/licenses/$package" ]]; then
               cp -r "/ucrt64/share/licenses/$package" "dist/licenses/"
             fi
           done
-          printf 'Factory Grid v0.1 | Windows x64\nExtract ALL files to one directory.\nRun FactoryGrid.exe directly.\nNo compiler or MSYS2 required.\n' > dist/START.txt
+          printf 'Factory Grid v0.1.1 | Windows x64\nExtract ALL files to one directory.\nRun FactoryGrid.exe directly.\nNo compiler or MSYS2 required.\n' > dist/START.txt
           ls -lh dist
-      - name: Run existing automated smoke test on Windows
-        shell: msys2 {0}
+      - name: Run smoke test without MSYS2 in PATH
+        shell: pwsh
         run: |
-          set -euo pipefail
-          mkdir -p smoke
-          cd smoke
-          SDL_VIDEODRIVER=dummy SDL_RENDER_DRIVER=software ../dist/FactoryGrid.exe --test
-          test -f start.ppm
-          test -f choice.ppm
-          test -f route3.ppm
+          $ErrorActionPreference = 'Stop'
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+          $env:SDL_VIDEODRIVER = 'dummy'
+          $env:SDL_RENDER_DRIVER = 'software'
+          $exe = (Resolve-Path 'dist/FactoryGrid.exe').Path
+          New-Item -ItemType Directory -Force smoke | Out-Null
+          Push-Location smoke
+          try {
+            & $exe --test
+            if ($LASTEXITCODE -ne 0) { throw "Smoke test failed ($LASTEXITCODE)" }
+            foreach ($frame in @('start.ppm','choice.ppm','route3.ppm')) {
+              if (!(Test-Path $frame)) { throw "Missing $frame" }
+            }
+          } finally {
+            Pop-Location
+          }
       - name: Upload portable Windows game
         uses: actions/upload-artifact@v4
         with:
-          name: FactoryGrid-0.1-Windows-x64
+          name: FactoryGrid-0.1.1-Windows-x64
           path: dist/
           if-no-files-found: error
           retention-days: 30
