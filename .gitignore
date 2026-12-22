@@ -1,0 +1,7 @@
+/build/
+/saves/
+/settings.dat
+/*.ppm
+/DirtyProfit.exe
+/*.dll
+/test-data-*/

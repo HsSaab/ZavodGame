@@ -1,4 +1,5 @@
 #pragma once
+#include "game.h"
 #include "font.h"
 #include <cmath>
 #include <cstdint>

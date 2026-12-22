@@ -1,8 +1,8 @@
-name: Factory Grid Windows x64
+name: Dirty Profit Windows x64
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/dirty-profit-0.2]
   workflow_dispatch:
 
 permissions:
@@ -28,7 +28,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          g++ -std=c++20 -O2 -Wall -Wextra -static-libgcc -static-libstdc++ src/main.cpp -o dist/FactoryGrid.exe -lSDL2
+          g++ -std=c++20 -O2 -Wall -Wextra -static-libgcc -static-libstdc++ src/main.cpp -o dist/DirtyProfit.exe -lSDL2
           # SDL2 compatibility loads SDL3 dynamically (not listed in PE imports).
           sdl3=$(find /ucrt64/bin -maxdepth 1 -iname 'SDL3.dll' -print -quit)
           test -n "$sdl3"
@@ -53,13 +53,14 @@ jobs:
           done
           cp FONT-LICENSE.txt dist/
           cp README.md dist/
+          cp -r assets dist/
           mkdir -p dist/licenses
           for package in SDL2 SDL3 sdl3 sdl2-compat gcc libwinpthread; do
             if [[ -d "/ucrt64/share/licenses/$package" ]]; then
               cp -r "/ucrt64/share/licenses/$package" "dist/licenses/"
             fi
           done
-          printf 'Factory Grid v0.1.1 | Windows x64\nExtract ALL files to one directory.\nRun FactoryGrid.exe directly.\nNo compiler or MSYS2 required.\n' > dist/START.txt
+          printf 'Dirty Profit v0.2 | Windows x64\nExtract ALL files to one directory.\nRun DirtyProfit.exe directly.\nNo compiler or MSYS2 required.\n' > dist/START.txt
           ls -lh dist
       - name: Run smoke test without MSYS2 in PATH
         shell: pwsh
@@ -68,7 +69,7 @@ jobs:
           $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
           $env:SDL_VIDEODRIVER = 'dummy'
           $env:SDL_RENDER_DRIVER = 'software'
-          $exe = (Resolve-Path 'dist/FactoryGrid.exe').Path
+          $exe = (Resolve-Path 'dist/DirtyProfit.exe').Path
           New-Item -ItemType Directory -Force smoke | Out-Null
           Push-Location smoke
           try {
@@ -83,7 +84,7 @@ jobs:
       - name: Upload portable Windows game
         uses: actions/upload-artifact@v4
         with:
-          name: FactoryGrid-0.1.1-Windows-x64
+          name: DirtyProfit-0.2-Windows-x64
           path: dist/
           if-no-files-found: error
           retention-days: 30
