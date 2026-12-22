@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -88,3 +88,12 @@ jobs:
           path: dist/
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish tested Windows archive to the development branch
+        if: github.ref == 'refs/heads/feature/dirty-profit-0.2'
+        shell: pwsh
+        run: |
+          Compress-Archive -Path dist/* -DestinationPath downloads/DirtyProfit-0.2-Windows-x64.zip -Force
+          git add downloads/DirtyProfit-0.2-Windows-x64.zip
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Update tested Windows download for press hint fix"
+          git push origin HEAD:refs/heads/feature/dirty-profit-0.2

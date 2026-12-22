@@ -759,7 +759,7 @@ void play() {
       label(980, 558, names[tool], ink);
       arrow(1106, 569, dir, ink);
     }
-  } else if (opt.hints && sel < 0) {
+  } else if (opt.hints && sel < 0 && !(g.turnover && g.hasPressConnection())) {
     plate(108, 549, 785, 43, 0xe3ce9f);
     label(125, 560,
           g.turnover
@@ -942,6 +942,27 @@ void screenshot(string name) {
     for (int n : {16, 8, 0})
       f.put(char(c >> n));
 }
+void testPressConnection() {
+  Game layout(false);
+  const int furnace = cell(7, 5);
+  layout.b[furnace] = {Furnace, 2};
+  layout.b[cell(6, 5)] = {Split, 2};
+  layout.b[cell(5, 5)] = {Belt, 0}; // A loop on the straight branch.
+  layout.b[cell(6, 4)] = {Belt, 0};
+  layout.b[cell(7, 4)] = {Press, 1};
+  assert(!layout.hasPressConnection());
+  layout.b[cell(7, 4)].dir = 0;
+  assert(layout.hasPressConnection());
+  layout.b[furnace].recipe = CuOre;
+  layout.b[cell(7, 4)].recipe = Iron;
+  assert(!layout.hasPressConnection());
+  layout.b[cell(7, 4)].recipe = Copper;
+  assert(layout.hasPressConnection());
+  layout.b[cell(6, 4)] = {};
+  assert(!layout.hasPressConnection());
+  layout.b[cell(6, 5)] = {Press, 2};
+  assert(layout.hasPressConnection());
+}
 void testGame() {
   screenshot("menu");
   auto tap = [](int x, int y) {
@@ -971,6 +992,19 @@ void testGame() {
   panel = 0;
   g.sell();
   assert(g.turnover > 0);
+  testPressConnection();
+  {
+    Game before = g;
+    int position = cell(11, 2);
+    g.put(position, Remove, 0);
+    g.put(position, Press, 0);
+    assert(!g.hasPressConnection() && g.commit() && g.hasPressConnection());
+    for (int i = 0; i < 180; ++i)
+      advance();
+    assert(g.b[position].produced > 0);
+    screenshot("press-connected");
+    g = before;
+  }
   speed = 4;
   tool = Belt;
   g.planning = true;

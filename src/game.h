@@ -125,6 +125,40 @@ struct Game : State {
       news = "Договор с городом подписан. Сеть получила ещё 10 кВт.";
     }
   }
+  // Check the installed layout even while paused or waiting for the next ingot.
+  bool hasPressConnection() const {
+    for (int ingot : {Iron, Copper}) {
+      std::array<int, N> pending;
+      std::array<bool, N> visited{};
+      int count = 0;
+      const int ore = ingot == Iron ? Ore : CuOre;
+      for (int i = 0; i < N; ++i) {
+        const Block &block = b[i];
+        if (block.kind == Furnace && (!block.recipe || block.recipe == ore))
+          pending[count++] = i;
+      }
+      for (int cursor = 0; cursor < count; ++cursor) {
+        int i = pending[cursor];
+        const Block &from = b[i];
+        int outputs = from.kind == Split ? 2 : 1;
+        for (int port = 0; port < outputs; ++port) {
+          int dir = (from.dir + port) % 4;
+          int next = cell(i % W + dx[dir], i / W + dy[dir]);
+          if (next < 0)
+            continue;
+          const Block &to = b[next];
+          if (to.kind == Press && to.dir == dir &&
+              (!to.recipe || to.recipe == ingot))
+            return true;
+          if ((to.kind == Belt || to.kind == Split) && !visited[next]) {
+            visited[next] = true;
+            pending[count++] = next;
+          }
+        }
+      }
+    }
+    return false;
+  }
   int capacity() const { return path == 3 ? 36 : 26; }
   int load() const {
     int n = 0;
