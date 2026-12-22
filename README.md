@@ -1,5 +1,11 @@
 # Dirty Profit · Альфа 0.2
 
+## Windows 10/11 x64
+
+**[Скачать Dirty Profit 0.2 для Windows (ZIP, 5,3 МиБ)](https://github.com/HsSaab/ZavodGame/raw/9bbe3ca7ffb8c35a6bbb2b86e6d9cee49339c4b4/downloads/DirtyProfit-0.2-Windows-x64.zip)**
+
+Выберите «Извлечь всё» и откройте DirtyProfit.exe в распакованной папке. Оставьте DLL и папку assets рядом с игрой. Установка и компиляция не нужны.
+
 20 декабря 1991 года. В цехе работает одна печь. Поставьте пресс, наладьте выпуск деталей и решите, как завод переживёт 26 декабря.
 
 ![Главное меню Dirty Profit](preview/0.2/menu.png)
