@@ -2,7 +2,7 @@
 
 ## Windows 10/11 x64
 
-**[Скачать Dirty Profit 0.2 для Windows (ZIP, 5,3 МиБ)](https://github.com/HsSaab/ZavodGame/raw/refs/heads/feature/dirty-profit-0.2/downloads/DirtyProfit-0.2-Windows-x64.zip)**
+**[Скачать Dirty Profit 0.2 для Windows (ZIP, 5,3 МиБ)](https://github.com/HsSaab/ZavodGame/raw/refs/heads/main/downloads/DirtyProfit-0.2-Windows-x64.zip)**
 
 Выберите «Извлечь всё» и откройте DirtyProfit.exe в распакованной папке. Оставьте DLL и папку assets рядом с игрой. Установка и компиляция не нужны.
 
