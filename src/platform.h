@@ -6,7 +6,7 @@
 #include <SDL.h>
 #else
 // Minimal declarations for Linux x86-64 systems with only the SDL2 runtime.
-#if !defined(__linux__) || !defined(__x86_64__)
+#if !defined(__x86_64__)
 #error Install SDL2 development headers
 #endif
 struct SDL_Rect;

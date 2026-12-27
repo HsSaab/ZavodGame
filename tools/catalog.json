@@ -1,0 +1,1656 @@
+{
+  "raw": {
+    "r": [
+      "Железная руда",
+      10
+    ],
+    "c": [
+      "Медная руда",
+      15
+    ],
+    "k": [
+      "Уголь",
+      7
+    ],
+    "t": [
+      "Оловянная руда",
+      13
+    ],
+    "q": [
+      "Кварцевый песок",
+      8
+    ],
+    "a": [
+      "Бокситы",
+      18
+    ],
+    "n": [
+      "Никелевая руда",
+      21
+    ]
+  },
+  "recipes": {
+    "fe": {
+      "name": "Железо",
+      "tier": 1,
+      "machine": "Печь",
+      "seconds": 4,
+      "price": 25,
+      "inputs": [
+        "r"
+      ],
+      "output": 1,
+      "tech": []
+    },
+    "cu": {
+      "name": "Медь",
+      "tier": 1,
+      "machine": "Печь",
+      "seconds": 4,
+      "price": 31,
+      "inputs": [
+        "c"
+      ],
+      "output": 1,
+      "tech": [
+        "mat.copper"
+      ]
+    },
+    "tin": {
+      "name": "Олово",
+      "tier": 2,
+      "machine": "Печь",
+      "seconds": 4,
+      "price": 29,
+      "inputs": [
+        "t"
+      ],
+      "output": 1,
+      "tech": [
+        "mat.tin"
+      ]
+    },
+    "glass": {
+      "name": "Стекло",
+      "tier": 2,
+      "machine": "Печь",
+      "seconds": 4,
+      "price": 24,
+      "inputs": [
+        "q"
+      ],
+      "output": 1,
+      "tech": [
+        "mat.glass"
+      ]
+    },
+    "al": {
+      "name": "Алюминий",
+      "tier": 3,
+      "machine": "Печь",
+      "seconds": 4,
+      "price": 36,
+      "inputs": [
+        "a"
+      ],
+      "output": 1,
+      "tech": [
+        "mat.aluminum"
+      ]
+    },
+    "ni": {
+      "name": "Никель",
+      "tier": 4,
+      "machine": "Печь",
+      "seconds": 4,
+      "price": 40,
+      "inputs": [
+        "n"
+      ],
+      "output": 1,
+      "tech": [
+        "mat.nickel"
+      ]
+    },
+    "sheet": {
+      "name": "Железный лист",
+      "tier": 1,
+      "machine": "Пресс",
+      "seconds": 3,
+      "price": 41,
+      "inputs": [
+        "fe"
+      ],
+      "output": 1,
+      "tech": [
+        "mat.sheet",
+        "prod.press"
+      ]
+    },
+    "cs": {
+      "name": "Медный лист",
+      "tier": 1,
+      "machine": "Пресс",
+      "seconds": 3,
+      "price": 48,
+      "inputs": [
+        "cu"
+      ],
+      "output": 1,
+      "tech": [
+        "mat.sheet",
+        "mat.copper",
+        "prod.press"
+      ]
+    },
+    "wire": {
+      "name": "Медная проволока",
+      "tier": 2,
+      "machine": "Токарный станок",
+      "seconds": 4,
+      "price": 24,
+      "inputs": [
+        "cu"
+      ],
+      "output": 2,
+      "tech": [
+        "mat.wire",
+        "prod.lathe"
+      ]
+    },
+    "fix": {
+      "name": "Крепёж",
+      "tier": 1,
+      "machine": "Токарный станок",
+      "seconds": 4,
+      "price": 44,
+      "inputs": [
+        "fe"
+      ],
+      "output": 1,
+      "tech": [
+        "prod.lathe"
+      ]
+    },
+    "profile": {
+      "name": "Алюминиевый профиль",
+      "tier": 3,
+      "machine": "Пресс",
+      "seconds": 3,
+      "price": 56,
+      "inputs": [
+        "al"
+      ],
+      "output": 1,
+      "tech": [
+        "mat.aluminum",
+        "prod.press"
+      ]
+    },
+    "tech": {
+      "name": "Техническое стекло",
+      "tier": 3,
+      "machine": "Печь",
+      "seconds": 5,
+      "price": 50,
+      "inputs": [
+        "glass"
+      ],
+      "output": 1,
+      "tech": [
+        "mat.techglass"
+      ]
+    },
+    "steel": {
+      "name": "Сталь",
+      "tier": 3,
+      "machine": "Комбинатор",
+      "seconds": 6,
+      "price": 95,
+      "inputs": [
+        "fe",
+        "k"
+      ],
+      "output": 1,
+      "tech": [
+        "mat.steel",
+        "prod.combiner"
+      ]
+    },
+    "bronze": {
+      "name": "Бронза",
+      "tier": 3,
+      "machine": "Комбинатор",
+      "seconds": 6,
+      "price": 116,
+      "inputs": [
+        "cu",
+        "tin"
+      ],
+      "output": 1,
+      "tech": [
+        "mat.bronze",
+        "prod.combiner"
+      ]
+    },
+    "ss": {
+      "name": "Стальной лист",
+      "tier": 3,
+      "machine": "Пресс",
+      "seconds": 3,
+      "price": 140,
+      "inputs": [
+        "steel"
+      ],
+      "output": 1,
+      "tech": [
+        "mat.sheet",
+        "mat.steel",
+        "prod.press"
+      ]
+    },
+    "part": {
+      "name": "Стальная деталь",
+      "tier": 3,
+      "machine": "Токарный станок",
+      "seconds": 4,
+      "price": 150,
+      "inputs": [
+        "steel"
+      ],
+      "output": 1,
+      "tech": [
+        "mat.steel",
+        "prod.lathe"
+      ]
+    },
+    "bush": {
+      "name": "Бронзовая втулка",
+      "tier": 3,
+      "machine": "Токарный станок",
+      "seconds": 4,
+      "price": 170,
+      "inputs": [
+        "bronze"
+      ],
+      "output": 1,
+      "tech": [
+        "mat.bronze",
+        "prod.lathe"
+      ]
+    },
+    "unit": {
+      "name": "Электротехнический узел",
+      "tier": 2,
+      "machine": "Сборщик",
+      "seconds": 8,
+      "price": 175,
+      "inputs": [
+        "sheet",
+        "wire"
+      ],
+      "output": 1,
+      "tech": [
+        "mat.sheet",
+        "mat.wire",
+        "prod.assembly"
+      ]
+    },
+    "body": {
+      "name": "Усиленный корпус",
+      "tier": 3,
+      "machine": "Сборщик",
+      "seconds": 8,
+      "price": 360,
+      "inputs": [
+        "ss",
+        "profile"
+      ],
+      "output": 1,
+      "tech": [
+        "mat.steel",
+        "mat.sheet",
+        "mat.aluminum",
+        "prod.assembly"
+      ]
+    },
+    "alloy": {
+      "name": "Легированная сталь",
+      "tier": 4,
+      "machine": "Комбинатор",
+      "seconds": 7,
+      "price": 350,
+      "inputs": [
+        "steel",
+        "ni"
+      ],
+      "output": 1,
+      "tech": [
+        "mat.legsteel",
+        "prod.combiner"
+      ]
+    },
+    "com": {
+      "name": "Композит",
+      "tier": 4,
+      "machine": "Сборщик",
+      "seconds": 8,
+      "price": 255,
+      "inputs": [
+        "al",
+        "tech"
+      ],
+      "output": 1,
+      "tech": [
+        "mat.composite",
+        "prod.assembly"
+      ]
+    },
+    "si": {
+      "name": "Кремний",
+      "tier": 5,
+      "machine": "Печь II",
+      "seconds": 8,
+      "price": 35,
+      "inputs": [
+        "q"
+      ],
+      "output": 1,
+      "tech": [
+        "mat.silicon",
+        "prod.f2"
+      ]
+    },
+    "chip": {
+      "name": "Электронные компоненты",
+      "tier": 5,
+      "machine": "Сборщик",
+      "seconds": 10,
+      "price": 280,
+      "inputs": [
+        "si",
+        "wire"
+      ],
+      "output": 1,
+      "tech": [
+        "mat.electronics",
+        "prod.assembly"
+      ]
+    },
+    "hard": {
+      "name": "Высокопрочный материал",
+      "tier": 5,
+      "machine": "Комбинатор",
+      "seconds": 9,
+      "price": 850,
+      "inputs": [
+        "alloy",
+        "com"
+      ],
+      "output": 1,
+      "tech": [
+        "mat.advanced",
+        "prod.combiner"
+      ]
+    },
+    "end": {
+      "name": "Промышленные компоненты",
+      "tier": 5,
+      "machine": "Токарный станок",
+      "seconds": 6,
+      "price": 1030,
+      "inputs": [
+        "hard"
+      ],
+      "output": 1,
+      "tech": [
+        "mat.parts",
+        "prod.lathe"
+      ]
+    }
+  },
+  "machines": [
+    [
+      "Печь",
+      5000,
+      10
+    ],
+    [
+      "Пресс",
+      7000,
+      8
+    ],
+    [
+      "Токарный",
+      8000,
+      8
+    ],
+    [
+      "Комбинатор",
+      15000,
+      18
+    ],
+    [
+      "Сборщик",
+      12000,
+      12
+    ]
+  ],
+  "research": {
+    "prod.f1": {
+      "name": "Скорость печей I",
+      "tier": 1,
+      "price": 2500,
+      "minutes": 2.5,
+      "requires": [],
+      "mode": "all",
+      "description": "Улучшенная организация теплообмена ускоряет плавку.",
+      "effect": "+10% к скорости плавильных печей.",
+      "proposal": false,
+      "excludes": []
+    },
+    "prod.press": {
+      "name": "Штамповка",
+      "tier": 1,
+      "price": 3500,
+      "minutes": 2.5,
+      "requires": [],
+      "mode": "all",
+      "description": "Освоена обработка металлов давлением.",
+      "effect": "Открывает пресс.",
+      "proposal": false,
+      "excludes": []
+    },
+    "prod.lathe": {
+      "name": "Механическая обработка",
+      "tier": 1,
+      "price": 3500,
+      "minutes": 2.5,
+      "requires": [],
+      "mode": "all",
+      "description": "Точность механической обработки увеличивает ассортимент заготовок.",
+      "effect": "Открывает токарный станок.",
+      "proposal": false,
+      "excludes": []
+    },
+    "prod.buf1": {
+      "name": "Буферы станков I",
+      "tier": 1,
+      "price": 2000,
+      "minutes": 2,
+      "requires": [],
+      "mode": "all",
+      "description": "Улучшенная компоновка увеличивает внутренний запас.",
+      "effect": "+10% от базовых 10 единиц на порт.",
+      "proposal": false,
+      "excludes": []
+    },
+    "prod.energy": {
+      "name": "Теплоизоляция",
+      "tier": 2,
+      "price": 5500,
+      "minutes": 4,
+      "requires": [
+        "prod.f1"
+      ],
+      "mode": "all",
+      "description": "Усиленная теплоизоляция сокращает теплопотери.",
+      "effect": "−10% к энергопотреблению печей.",
+      "proposal": false,
+      "excludes": []
+    },
+    "prod.pressSpeed": {
+      "name": "Улучшенный пресс",
+      "tier": 2,
+      "price": 6000,
+      "minutes": 4,
+      "requires": [
+        "prod.press"
+      ],
+      "mode": "all",
+      "description": "Укреплённые шестерни повышают производительность пресса.",
+      "effect": "+10% к скорости прессов.",
+      "proposal": false,
+      "excludes": []
+    },
+    "prod.assembly": {
+      "name": "Промышленная сборка",
+      "tier": 2,
+      "price": 8000,
+      "minutes": 4.5,
+      "requires": [
+        "prod.press"
+      ],
+      "mode": "all",
+      "description": "Освоена сборка изделий из нескольких компонентов.",
+      "effect": "Открывает сборщик с 2 входами и 1 выходом.",
+      "proposal": false,
+      "excludes": []
+    },
+    "prod.combiner": {
+      "name": "Комбинированная металлургия",
+      "tier": 3,
+      "price": 16000,
+      "minutes": 7,
+      "requires": [
+        "prod.energy"
+      ],
+      "mode": "all",
+      "description": "Освоена обработка сочетаний материалов.",
+      "effect": "Открывает плавильный комбинатор: 2 входа и 1 выход.",
+      "proposal": false,
+      "excludes": []
+    },
+    "prod.f2": {
+      "name": "Многопоточная плавка",
+      "tier": 3,
+      "price": 15000,
+      "minutes": 7.5,
+      "requires": [
+        "prod.energy"
+      ],
+      "mode": "all",
+      "description": "Два независимых канала плавки размещены в одном корпусе.",
+      "effect": "Печь II поколения. Два независимых рецепта, прежняя площадь.",
+      "proposal": false,
+      "excludes": []
+    },
+    "prod.latheSpeed": {
+      "name": "Оптимизация токарных станков",
+      "tier": 3,
+      "price": 10000,
+      "minutes": 6,
+      "requires": [
+        "prod.lathe"
+      ],
+      "mode": "all",
+      "description": "Новые приводы увеличивают темп обработки.",
+      "effect": "+10% к скорости токарных станков.",
+      "proposal": false,
+      "excludes": []
+    },
+    "prod.asmSpeed": {
+      "name": "Оптимизация сборки",
+      "tier": 3,
+      "price": 10000,
+      "minutes": 6,
+      "requires": [
+        "prod.assembly"
+      ],
+      "mode": "all",
+      "description": "Согласованность операций сокращает длительность цикла.",
+      "effect": "+10% к скорости сборщиков.",
+      "proposal": false,
+      "excludes": []
+    },
+    "prod.overdrive": {
+      "name": "Управление нагрузкой",
+      "tier": 3,
+      "price": 12000,
+      "minutes": 7,
+      "requires": [
+        "prod.buf1"
+      ],
+      "mode": "all",
+      "description": "Контроль нагрузки улучшает работу в ускоренном режиме.",
+      "effect": "Мощность в форсированном режиме ×2,30 вместо ×2,50.",
+      "proposal": true,
+      "excludes": []
+    },
+    "prod.combSpeed": {
+      "name": "Улучшенный комбинатор",
+      "tier": 4,
+      "price": 20000,
+      "minutes": 10,
+      "requires": [
+        "prod.combiner"
+      ],
+      "mode": "all",
+      "description": "Улучшенный рабочий цикл увеличивает выпуск сплавов.",
+      "effect": "+10% к скорости плавильного комбинатора.",
+      "proposal": false,
+      "excludes": []
+    },
+    "prod.press2": {
+      "name": "Многопоточная штамповка",
+      "tier": 4,
+      "price": 24000,
+      "minutes": 11,
+      "requires": [
+        "prod.pressSpeed"
+      ],
+      "mode": "all",
+      "description": "Два независимых канала работают в одном корпусе.",
+      "effect": "Открывает пресс II поколения.",
+      "proposal": false,
+      "excludes": []
+    },
+    "prod.lathe2": {
+      "name": "Многопоточная механика",
+      "tier": 4,
+      "price": 24000,
+      "minutes": 11,
+      "requires": [
+        "prod.latheSpeed"
+      ],
+      "mode": "all",
+      "description": "Два независимых механических канала размещены в одном блоке.",
+      "effect": "Открывает токарный станок II поколения.",
+      "proposal": false,
+      "excludes": []
+    },
+    "prod.dual": {
+      "name": "Двухканальная сборка",
+      "tier": 4,
+      "price": 26000,
+      "minutes": 11,
+      "requires": [
+        "prod.asmSpeed"
+      ],
+      "mode": "all",
+      "description": "Два сборочных потока выполняют независимые рецепты.",
+      "effect": "Открывает двухканальный сборщик.",
+      "proposal": false,
+      "excludes": []
+    },
+    "prod.buf2": {
+      "name": "Буферы станков II",
+      "tier": 4,
+      "price": 18000,
+      "minutes": 9,
+      "requires": [
+        "prod.overdrive"
+      ],
+      "mode": "all",
+      "description": "Переработка внутренних ёмкостей увеличивает запас.",
+      "effect": "Ещё +10% вместимости относительно базовых 10 единиц; всего 12 на порт.",
+      "proposal": false,
+      "excludes": []
+    },
+    "prod.metal5": {
+      "name": "Улучшенная металлургия",
+      "tier": 5,
+      "price": 38000,
+      "minutes": 18,
+      "requires": [
+        "prod.combSpeed",
+        "prod.f2"
+      ],
+      "mode": "all",
+      "description": "Последовательное совершенствование металлургического оборудования.",
+      "effect": "Ещё +10% базовой скорости печей и комбинаторов.",
+      "proposal": true,
+      "excludes": []
+    },
+    "prod.precision": {
+      "name": "Высокоточная обработка",
+      "tier": 5,
+      "price": 38000,
+      "minutes": 18,
+      "requires": [
+        "prod.press2",
+        "prod.lathe2"
+      ],
+      "mode": "all",
+      "description": "Согласованные высокоточные операции расширяют возможности обработки.",
+      "effect": "Ещё +10% базовой скорости прессов и токарных станков.",
+      "proposal": true,
+      "excludes": []
+    },
+    "prod.multi": {
+      "name": "Многокомпонентная сборка",
+      "tier": 5,
+      "price": 42000,
+      "minutes": 18,
+      "requires": [
+        "prod.dual"
+      ],
+      "mode": "all",
+      "description": "Многокомпонентная сборка позволяет объединять больше материалов в одном рецепте.",
+      "effect": "Открывает сборщик 4→1 и альтернативную сборку усиленного корпуса по четырём входам.",
+      "proposal": true,
+      "excludes": []
+    },
+    "prod.auto": {
+      "name": "Промышленная автоматизация",
+      "tier": 5,
+      "price": 40000,
+      "minutes": 18,
+      "requires": [
+        "prod.buf2"
+      ],
+      "mode": "all",
+      "description": "Унификация рабочих процессов повышает общую эффективность.",
+      "effect": "+10% базовой скорости всех производственных каналов.",
+      "proposal": true,
+      "excludes": []
+    },
+    "log.rollers": {
+      "name": "Улучшенные ролики",
+      "tier": 1,
+      "price": 2500,
+      "minutes": 2,
+      "requires": [],
+      "mode": "all",
+      "description": "Новые подшипники снижают сопротивление вращению роликов.",
+      "effect": "+10% к базовой скорости всех типов конвейеров.",
+      "proposal": false,
+      "excludes": []
+    },
+    "log.split": {
+      "name": "Распределительный узел",
+      "tier": 1,
+      "price": 3500,
+      "minutes": 2.5,
+      "requires": [],
+      "mode": "all",
+      "description": "Стандартный узел разделяет поток на два направления.",
+      "effect": "1 вход → 2 выхода; поочерёдная отгрузка, свободный выход используется при блокировке другого.",
+      "proposal": false,
+      "excludes": []
+    },
+    "log.merge": {
+      "name": "Сборочный узел",
+      "tier": 1,
+      "price": 3500,
+      "minutes": 2.5,
+      "requires": [],
+      "mode": "all",
+      "description": "Сведение потоков упрощает подачу заготовок.",
+      "effect": "2 входа → 1 выход; равномерное чередование без обхода ограничения пропускной способности.",
+      "proposal": false,
+      "excludes": []
+    },
+    "log.drive": {
+      "name": "Усиленные приводы",
+      "tier": 2,
+      "price": 5500,
+      "minutes": 3.5,
+      "requires": [
+        "log.rollers"
+      ],
+      "mode": "all",
+      "description": "Усиленные шестерни поддерживают работу ленты под нагрузкой.",
+      "effect": "Ещё +10% к базовой скорости; суммарно +20%.",
+      "proposal": false,
+      "excludes": []
+    },
+    "log.bridge": {
+      "name": "Транспортная эстакада",
+      "tier": 2,
+      "price": 7500,
+      "minutes": 4.5,
+      "requires": [
+        "log.rollers"
+      ],
+      "mode": "all",
+      "description": "Типовые стальные конструкции поднимают транспортную линию над цехом.",
+      "effect": "Надземный конвейер и переходы; максимум два независимых потока через одну клетку.",
+      "proposal": false,
+      "excludes": []
+    },
+    "log.filter": {
+      "name": "Сортировка ресурсов",
+      "tier": 2,
+      "price": 6500,
+      "minutes": 4,
+      "requires": [
+        "log.split"
+      ],
+      "mode": "all",
+      "description": "Селектор распознаёт тип поступающей заготовки.",
+      "effect": "1 вход → 2 выхода; выбранный ресурс на первый, остальные на второй. Блокировка нужного выхода останавливает ресурс.",
+      "proposal": false,
+      "excludes": []
+    },
+    "log.priority": {
+      "name": "Приоритетная подача",
+      "tier": 2,
+      "price": 4500,
+      "minutes": 3,
+      "requires": [
+        "log.split",
+        "log.merge"
+      ],
+      "mode": "all",
+      "description": "Переключатели очередности дают контроль над направлением отгрузки.",
+      "effect": "Настройка приоритетного входа объединителя или выхода разделителя с резервным каналом.",
+      "proposal": false,
+      "excludes": []
+    },
+    "log.ports": {
+      "name": "Перенастройка производственных портов",
+      "tier": 2,
+      "price": 5000,
+      "minutes": 3.5,
+      "requires": [],
+      "mode": "all",
+      "description": "Переналаживаемые соединения упрощают интеграцию станков в сложные линии.",
+      "effect": "Свободное назначение позиций входов и выходов в рамках возможностей станка через ПКМ в режиме проектирования. До исследования входы слева, выходы справа; дополнительные входы четырёхпортовых машин сверху.",
+      "proposal": false,
+      "excludes": []
+    },
+    "log.buffer": {
+      "name": "Промежуточный склад",
+      "tier": 2,
+      "price": 6000,
+      "minutes": 4,
+      "requires": [],
+      "mode": "all",
+      "description": "Накопитель сглаживает временные перебои поставок.",
+      "effect": "1 клетка, 1 вход и 1 выход, 40 единиц одного ресурса. FIFO.",
+      "proposal": false,
+      "excludes": []
+    },
+    "log.standard": {
+      "name": "Серийное производство",
+      "tier": 3,
+      "price": 10000,
+      "minutes": 5.5,
+      "requires": [
+        "log.drive"
+      ],
+      "mode": "all",
+      "description": "Унификация роликов и секций снижает себестоимость.",
+      "effect": "−15% к цене наземных конвейеров; первые 50 бесплатны.",
+      "proposal": false,
+      "excludes": []
+    },
+    "log.tunnel": {
+      "name": "Подземные коммуникации",
+      "tier": 3,
+      "price": 14000,
+      "minutes": 7.5,
+      "requires": [
+        "log.bridge"
+      ],
+      "mode": "all",
+      "description": "Подземные каналы позволяют провести транспорт под существующими линиями.",
+      "effect": "Прямой тоннель до 5 промежуточных клеток плюс вход и выход, без развилок.",
+      "proposal": false,
+      "excludes": []
+    },
+    "log.multifilter": {
+      "name": "Селекторные группы",
+      "tier": 3,
+      "price": 11000,
+      "minutes": 6.5,
+      "requires": [
+        "log.filter"
+      ],
+      "mode": "all",
+      "description": "Многопозиционный селектор поддерживает группы материалов.",
+      "effect": "Фильтр принимает список ресурсов для первого выхода; остальные идут во второй.",
+      "proposal": false,
+      "excludes": []
+    },
+    "log.junction": {
+      "name": "Унификация узлов",
+      "tier": 3,
+      "price": 9000,
+      "minutes": 5,
+      "requires": [
+        "log.priority"
+      ],
+      "mode": "all",
+      "description": "Единые корпуса уменьшают производственные затраты.",
+      "effect": "−10% к стоимости разделителей, объединителей и фильтров.",
+      "proposal": false,
+      "excludes": []
+    },
+    "log.bufferplus": {
+      "name": "Расширенные накопители",
+      "tier": 3,
+      "price": 9000,
+      "minutes": 6,
+      "requires": [
+        "log.buffer"
+      ],
+      "mode": "all",
+      "description": "Переработка компоновки увеличивает полезный объём.",
+      "effect": "Вместимость буфера 50 вместо 40 единиц.",
+      "proposal": false,
+      "excludes": []
+    },
+    "log.speed": {
+      "name": "Скоростная механика",
+      "tier": 4,
+      "price": 20000,
+      "minutes": 9,
+      "requires": [
+        "log.standard"
+      ],
+      "mode": "all",
+      "description": "Балансировка деталей и улучшенная лента повышают стабильность движения.",
+      "effect": "Ещё +15% к базовой скорости; суммарно +35%.",
+      "proposal": false,
+      "excludes": []
+    },
+    "log.long": {
+      "name": "Протяжённые тоннели",
+      "tier": 4,
+      "price": 24000,
+      "minutes": 11,
+      "requires": [
+        "log.tunnel"
+      ],
+      "mode": "all",
+      "description": "Усиленные секции увеличивают длину пролёта.",
+      "effect": "До 8 промежуточных клеток плюс вход и выход.",
+      "proposal": false,
+      "excludes": []
+    },
+    "log.crosscost": {
+      "name": "Типовые пролёты",
+      "tier": 4,
+      "price": 18000,
+      "minutes": 8.5,
+      "requires": [
+        "log.tunnel"
+      ],
+      "mode": "all",
+      "description": "Стандартные опоры снижают стоимость нестандартных конструкций.",
+      "effect": "−15% стоимости надземных и подземных секций, включая переходы.",
+      "proposal": false,
+      "excludes": []
+    },
+    "log.main": {
+      "name": "Скоростные магистрали",
+      "tier": 5,
+      "price": 38000,
+      "minutes": 18,
+      "requires": [
+        "log.speed"
+      ],
+      "mode": "all",
+      "description": "Высокопроизводительная лента увеличивает интенсивность движения грузов.",
+      "effect": "Ещё +15% к базовой скорости; суммарно +50%.",
+      "proposal": false,
+      "excludes": []
+    },
+    "log.ratio": {
+      "name": "Дозирование потоков",
+      "tier": 5,
+      "price": 32000,
+      "minutes": 16,
+      "requires": [
+        "log.junction"
+      ],
+      "mode": "all",
+      "description": "Дозаторы позволяют отпускать заготовки в заданном соотношении.",
+      "effect": "Пропорции 10–90% с шагом 10%; если один канал заблокирован, свободный принимает оставшийся поток.",
+      "proposal": false,
+      "excludes": []
+    },
+    "log.buffermax": {
+      "name": "Промышленные склады",
+      "tier": 5,
+      "price": 30000,
+      "minutes": 15,
+      "requires": [
+        "log.bufferplus"
+      ],
+      "mode": "all",
+      "description": "Доработка укладки увеличивает полезный объём.",
+      "effect": "Вместимость 60 единиц вместо 40, без роста площади.",
+      "proposal": false,
+      "excludes": []
+    },
+    "mat.yield": {
+      "name": "Оптимизация плавки",
+      "tier": 1,
+      "price": 3000,
+      "minutes": 2.5,
+      "requires": [],
+      "mode": "all",
+      "description": "Усовершенствованные режимы извлекают больше полезного металла из каждой партии руды.",
+      "effect": "+10% выхода железа и меди; каждая дополнительная целая единица начисляется через накопление остатка.",
+      "proposal": false,
+      "excludes": []
+    },
+    "mat.copper": {
+      "name": "Медная металлургия",
+      "tier": 1,
+      "price": 3500,
+      "minutes": 2.5,
+      "requires": [],
+      "mode": "all",
+      "description": "Освоена обработка нового цветного металла.",
+      "effect": "Открывает закупку медной руды и выплавку меди.",
+      "proposal": false,
+      "excludes": []
+    },
+    "mat.sheet": {
+      "name": "Листовой прокат",
+      "tier": 1,
+      "price": 3000,
+      "minutes": 2,
+      "requires": [],
+      "mode": "all",
+      "description": "Прокат и штамповка дают плоские заготовки.",
+      "effect": "Железные, медные листы; стальные листы из стали при её доступности. Требуется пресс.",
+      "proposal": false,
+      "excludes": []
+    },
+    "mat.coal": {
+      "name": "Угольные поставки",
+      "tier": 2,
+      "price": 4500,
+      "minutes": 3,
+      "requires": [],
+      "mode": "all",
+      "description": "Согласованы промышленные поставки угля.",
+      "effect": "Уголь доступен для закупки.",
+      "proposal": false,
+      "excludes": []
+    },
+    "mat.tin": {
+      "name": "Оловянная металлургия",
+      "tier": 2,
+      "price": 6500,
+      "minutes": 4,
+      "requires": [],
+      "mode": "all",
+      "description": "Освоена обработка мягких цветных металлов.",
+      "effect": "Закупка оловянной руды и выплавка олова.",
+      "proposal": false,
+      "excludes": []
+    },
+    "mat.wire": {
+      "name": "Обработка меди",
+      "tier": 2,
+      "price": 5500,
+      "minutes": 3.5,
+      "requires": [
+        "mat.copper"
+      ],
+      "mode": "all",
+      "description": "Медные заготовки используются в электротехнике.",
+      "effect": "1 медь → 2 проволоки; нужен токарный станок.",
+      "proposal": false,
+      "excludes": []
+    },
+    "mat.glass": {
+      "name": "Силикатные материалы",
+      "tier": 2,
+      "price": 6500,
+      "minutes": 4,
+      "requires": [],
+      "mode": "all",
+      "description": "Силикатные материалы расширяют ассортимент.",
+      "effect": "Закупка кварцевого песка и выпуск стекла.",
+      "proposal": false,
+      "excludes": []
+    },
+    "mat.steel": {
+      "name": "Сталелитейное производство",
+      "tier": 3,
+      "price": 14000,
+      "minutes": 7,
+      "requires": [
+        "mat.coal"
+      ],
+      "mode": "all",
+      "description": "Освоено производство стали для долговечных конструкций.",
+      "effect": "Игровой рецепт стали; нужен плавильный комбинатор.",
+      "proposal": false,
+      "excludes": []
+    },
+    "mat.bronze": {
+      "name": "Бронзовые сплавы",
+      "tier": 3,
+      "price": 11500,
+      "minutes": 6.5,
+      "requires": [
+        "mat.tin",
+        "mat.copper"
+      ],
+      "mode": "all",
+      "description": "Новые сплавы цветных металлов расширяют ассортимент.",
+      "effect": "Открывает бронзу; нужен плавильный комбинатор.",
+      "proposal": false,
+      "excludes": []
+    },
+    "mat.alloyspeed": {
+      "name": "Оптимизация сплавов",
+      "tier": 3,
+      "price": 9000,
+      "minutes": 5,
+      "requires": [
+        "mat.steel",
+        "mat.bronze"
+      ],
+      "mode": "any",
+      "description": "Унификация технологических режимов ускоряет комбинированную плавку.",
+      "effect": "+10% к базовой скорости рецептов сплавов. Достаточно стали ИЛИ бронзы.",
+      "proposal": false,
+      "excludes": []
+    },
+    "mat.aluminum": {
+      "name": "Алюминиевая металлургия",
+      "tier": 3,
+      "price": 14000,
+      "minutes": 7.5,
+      "requires": [],
+      "mode": "all",
+      "description": "Лёгкие металлы позволяют выпускать изделия с уменьшенной массой.",
+      "effect": "Закупка бокситов и условная выплавка алюминия.",
+      "proposal": false,
+      "excludes": []
+    },
+    "mat.techglass": {
+      "name": "Техническое стекло",
+      "tier": 3,
+      "price": 10000,
+      "minutes": 6,
+      "requires": [
+        "mat.glass"
+      ],
+      "mode": "all",
+      "description": "Повышена пригодность стеклянных заготовок для промышленности.",
+      "effect": "Улучшенное стекло из обычного стекла.",
+      "proposal": false,
+      "excludes": []
+    },
+    "mat.nickel": {
+      "name": "Никелевая металлургия",
+      "tier": 4,
+      "price": 18000,
+      "minutes": 8,
+      "requires": [],
+      "mode": "all",
+      "description": "Расширена база специальных металлов.",
+      "effect": "Закупка никелевой руды и выплавка никеля.",
+      "proposal": false,
+      "excludes": []
+    },
+    "mat.legsteel": {
+      "name": "Легированные сплавы",
+      "tier": 4,
+      "price": 21000,
+      "minutes": 10,
+      "requires": [
+        "mat.steel",
+        "mat.nickel"
+      ],
+      "mode": "all",
+      "description": "Новые сплавы рассчитаны на высокие нагрузки.",
+      "effect": "Открывает легированную сталь.",
+      "proposal": false,
+      "excludes": []
+    },
+    "mat.composite": {
+      "name": "Композитные материалы",
+      "tier": 4,
+      "price": 23000,
+      "minutes": 11,
+      "requires": [
+        "mat.aluminum",
+        "mat.techglass"
+      ],
+      "mode": "all",
+      "description": "Освоена сборка многослойных материалов.",
+      "effect": "Условный промышленный композит; нужен сборщик.",
+      "proposal": false,
+      "excludes": []
+    },
+    "mat.standard": {
+      "name": "Стандартизация материалов",
+      "tier": 4,
+      "price": 18000,
+      "minutes": 9,
+      "requires": [
+        "mat.sheet"
+      ],
+      "mode": "all",
+      "description": "Единые размеры заготовок сокращают время обработки.",
+      "effect": "+10% к скорости рецептов металлообработки на прессе и токарном станке.",
+      "proposal": false,
+      "excludes": []
+    },
+    "mat.parts": {
+      "name": "Промышленные компоненты",
+      "tier": 5,
+      "price": 32000,
+      "minutes": 16,
+      "requires": [
+        "mat.advanced"
+      ],
+      "mode": "all",
+      "description": "Новые материалы поступили в производство долговечных компонентов.",
+      "effect": "Детали из высокопрочного материала; токарный станок.",
+      "proposal": false,
+      "excludes": []
+    },
+    "mat.advanced": {
+      "name": "Специальные соединения",
+      "tier": 5,
+      "price": 36000,
+      "minutes": 18,
+      "requires": [
+        "mat.legsteel",
+        "mat.composite"
+      ],
+      "mode": "all",
+      "description": "Институт разработал материал для особо нагруженных изделий.",
+      "effect": "Условный материал из легированной стали и композита; исключает полупроводниковое направление.",
+      "proposal": false,
+      "excludes": [
+        "mat.silicon"
+      ]
+    },
+    "mat.silicon": {
+      "name": "Полупроводниковые материалы",
+      "tier": 5,
+      "price": 36000,
+      "minutes": 18,
+      "requires": [
+        "mat.techglass"
+      ],
+      "mode": "all",
+      "description": "Освоена условная подготовка кремния для электротехнической промышленности.",
+      "effect": "Кварцевый песок → технический кремний; нужна печь II поколения. Исключает специальные соединения.",
+      "proposal": false,
+      "excludes": [
+        "mat.advanced"
+      ]
+    },
+    "mat.electronics": {
+      "name": "Электронные компоненты",
+      "tier": 5,
+      "price": 32000,
+      "minutes": 16,
+      "requires": [
+        "mat.silicon",
+        "mat.wire"
+      ],
+      "mode": "all",
+      "description": "Объединение электротехнических заготовок открывает выпуск электронных узлов.",
+      "effect": "Кремний + медная проволока → электронные компоненты; сборщик.",
+      "proposal": false,
+      "excludes": []
+    },
+    "infra.power": {
+      "name": "Внешнее энергоснабжение",
+      "tier": 1,
+      "price": 3500,
+      "minutes": 2.5,
+      "requires": [],
+      "mode": "all",
+      "description": "Согласование дополнительных мощностей с районными электросетями позволит увеличить нагрузку предприятия.",
+      "effect": "Открывает платное расширение лимита мощности через панель энергоснабжения. Оплата электричества по фактическому потреблению.",
+      "proposal": false,
+      "excludes": []
+    },
+    "infra.prodmap": {
+      "name": "Производственный контроль",
+      "tier": 1,
+      "price": 3000,
+      "minutes": 2,
+      "requires": [],
+      "mode": "all",
+      "description": "Новый порядок регистрации рабочих циклов поможет выявлять простаивающее оборудование.",
+      "effect": "Открывает тепловую карту производства: загрузка, простой, нехватка сырья и заполненный выход.",
+      "proposal": false,
+      "excludes": []
+    },
+    "infra.mount": {
+      "name": "Стандартизация монтажа",
+      "tier": 1,
+      "price": 3000,
+      "minutes": 2.5,
+      "requires": [],
+      "mode": "all",
+      "description": "Унификация посадочных мест и крепежа уменьшает затраты при установке производственных блоков.",
+      "effect": "−5% к базовой стоимости новых станков. Не распространяется на конвейеры, доки и территорию.",
+      "proposal": false,
+      "excludes": []
+    },
+    "infra.science2": {
+      "name": "Научная организация труда",
+      "tier": 2,
+      "price": 6000,
+      "minutes": 4,
+      "requires": [],
+      "mode": "all",
+      "description": "Рациональная организация испытаний сокращает непродуктивное время работы лабораторий.",
+      "effect": "Скорость исследований ×1,10. Научный отдел находится в отдельном интерфейсе; физические лаборатории не строятся.",
+      "proposal": false,
+      "excludes": []
+    },
+    "infra.labcost": {
+      "name": "Стандартизация испытаний",
+      "tier": 2,
+      "price": 5500,
+      "minutes": 3.5,
+      "requires": [],
+      "mode": "all",
+      "description": "Единые протоколы испытаний сокращают расходы на разработку новых технологий.",
+      "effect": "−10% к базовой стоимости исследований. Не изменяет их продолжительность.",
+      "proposal": false,
+      "excludes": []
+    },
+    "infra.save1": {
+      "name": "Энергосбережение I",
+      "tier": 2,
+      "price": 6500,
+      "minutes": 4,
+      "requires": [
+        "infra.power"
+      ],
+      "mode": "all",
+      "description": "Сокращение потерь в общих производственных цепях повышает эффективность использования электричества.",
+      "effect": "−5% к потреблению производственных машин, включая уже установленные.",
+      "proposal": false,
+      "excludes": []
+    },
+    "infra.logmap": {
+      "name": "Транспортная диагностика",
+      "tier": 2,
+      "price": 5000,
+      "minutes": 3.5,
+      "requires": [
+        "infra.prodmap"
+      ],
+      "mode": "all",
+      "description": "Систематизация наблюдений за потоками позволяет определить загруженные участки транспортных линий.",
+      "effect": "Открывает тепловую карту логистики: загрузка конвейеров и блокировки потоков.",
+      "proposal": false,
+      "excludes": []
+    },
+    "infra.dock2": {
+      "name": "Расширение ворот",
+      "tier": 2,
+      "price": 7500,
+      "minutes": 4.5,
+      "requires": [],
+      "mode": "all",
+      "description": "Согласование нового грузового участка позволяет расширить транспортную инфраструктуру.",
+      "effect": "До 2 принимающих и 2 отгрузочных доков. Постройка и подключение оплачиваются отдельно; отключение бесплатно.",
+      "proposal": false,
+      "excludes": []
+    },
+    "infra.science3": {
+      "name": "Исследовательские комплексы",
+      "tier": 3,
+      "price": 13000,
+      "minutes": 7,
+      "requires": [
+        "infra.science2"
+      ],
+      "mode": "all",
+      "description": "Единая методика лабораторных испытаний позволяет сократить время разработки новых технологий.",
+      "effect": "Общий бонус ×1,25 вместо ×1,10. Не суммируется с предыдущим научным уровнем.",
+      "proposal": false,
+      "excludes": []
+    },
+    "infra.powercost": {
+      "name": "Модернизация подключения",
+      "tier": 3,
+      "price": 11000,
+      "minutes": 6,
+      "requires": [
+        "infra.power"
+      ],
+      "mode": "all",
+      "description": "Стандартные технические условия снижают стоимость новых подключаемых мощностей.",
+      "effect": "−10% к рассчитанной цене очередного расширения лимита мощности. Электроэнергия оплачивается отдельно.",
+      "proposal": false,
+      "excludes": []
+    },
+    "infra.powermap": {
+      "name": "Энергетическая диагностика",
+      "tier": 3,
+      "price": 10000,
+      "minutes": 5.5,
+      "requires": [
+        "infra.logmap"
+      ],
+      "mode": "all",
+      "description": "Систематизированный учёт нагрузок обеспечивает наглядный контроль энергетических затрат.",
+      "effect": "Открывает карту распределения энергопотребления по станкам.",
+      "proposal": false,
+      "excludes": []
+    },
+    "infra.dock3": {
+      "name": "Грузовые терминалы",
+      "tier": 3,
+      "price": 14000,
+      "minutes": 7.5,
+      "requires": [
+        "infra.dock2"
+      ],
+      "mode": "all",
+      "description": "Расширение транспортной инфраструктуры увеличивает число доступных грузовых участков.",
+      "effect": "До 3 принимающих и 3 отгрузочных доков. Постройка и подключение оплачиваются отдельно; отключение бесплатно.",
+      "proposal": false,
+      "excludes": []
+    },
+    "infra.priorityPower": {
+      "name": "Приоритет энергоснабжения",
+      "tier": 3,
+      "price": 11500,
+      "minutes": 6,
+      "requires": [],
+      "mode": "all",
+      "description": "Диспетчерский щит позволяет выделить питание для ключевых участков.",
+      "effect": "Три очереди запуска при дефиците мощности. Цена и срок перенесены с прежнего узла группового управления.",
+      "proposal": true,
+      "excludes": []
+    },
+    "infra.science4": {
+      "name": "Научно-исследовательский институт",
+      "tier": 4,
+      "price": 24000,
+      "minutes": 11,
+      "requires": [
+        "infra.science3"
+      ],
+      "mode": "all",
+      "description": "Концентрация научных разработок и обмен результатами ускоряют внедрение промышленной технологии.",
+      "effect": "Общий бонус ×1,50; заменяет предыдущие научные коэффициенты.",
+      "proposal": false,
+      "excludes": []
+    },
+    "infra.save2": {
+      "name": "Энергосбережение II",
+      "tier": 4,
+      "price": 22000,
+      "minutes": 10,
+      "requires": [
+        "infra.save1"
+      ],
+      "mode": "all",
+      "description": "Расширенный комплекс мер уменьшает технологические потери электроэнергии.",
+      "effect": "Общее снижение энергопотребления станков на 10% вместо 5%. Не суммируется с предыдущим уровнем.",
+      "proposal": false,
+      "excludes": []
+    },
+    "infra.dispatch": {
+      "name": "Диспетчерский центр",
+      "tier": 4,
+      "price": 20000,
+      "minutes": 9,
+      "requires": [
+        "infra.powermap"
+      ],
+      "mode": "all",
+      "description": "Данные отдельных систем контроля объединены в общую картину работы предприятия.",
+      "effect": "Открывает расширенный отчёт по загрузке оборудования, конвейеров, потреблению энергии и простоям.",
+      "proposal": false,
+      "excludes": []
+    },
+    "infra.dock4": {
+      "name": "Транспортный комплекс",
+      "tier": 4,
+      "price": 26000,
+      "minutes": 11.5,
+      "requires": [
+        "infra.dock3"
+      ],
+      "mode": "all",
+      "description": "Дополнительные грузовые ворота обеспечивают максимальную гибкость поставок и отгрузки.",
+      "effect": "До 4 принимающих и 4 отгрузочных доков. Постройка и подключение оплачиваются отдельно; отключение бесплатно.",
+      "proposal": false,
+      "excludes": []
+    },
+    "infra.unify": {
+      "name": "Унификация оборудования",
+      "tier": 4,
+      "price": 19000,
+      "minutes": 9,
+      "requires": [
+        "infra.mount"
+      ],
+      "mode": "all",
+      "description": "Единые конструктивные стандарты сокращают затраты при изготовлении и установке оборудования.",
+      "effect": "Общая скидка 15% от базовой цены новых станков вместо 5%. Не суммируется с предыдущей.",
+      "proposal": false,
+      "excludes": []
+    },
+    "infra.central": {
+      "name": "Централизованная наука",
+      "tier": 5,
+      "price": 38000,
+      "minutes": 18,
+      "requires": [
+        "infra.science4"
+      ],
+      "mode": "all",
+      "description": "Сосредоточение всех научных подразделений на одной разработке сокращает срок её выполнения.",
+      "effect": "Одно активное исследование со скоростью 200%. Заменяет ×1,50. Взаимоисключается с децентрализацией.",
+      "proposal": false,
+      "excludes": [
+        "infra.decentral"
+      ]
+    },
+    "infra.decentral": {
+      "name": "Децентрализованная наука",
+      "tier": 5,
+      "price": 38000,
+      "minutes": 18,
+      "requires": [
+        "infra.science4"
+      ],
+      "mode": "all",
+      "description": "Разделение научных подразделений позволяет одновременно работать над двумя независимыми задачами.",
+      "effect": "Два активных исследования, каждое со скоростью 125%. Заменяет ×1,50. Взаимоисключается с централизацией.",
+      "proposal": false,
+      "excludes": [
+        "infra.central"
+      ]
+    },
+    "infra.save3": {
+      "name": "Энергосбережение III",
+      "tier": 5,
+      "price": 35000,
+      "minutes": 16,
+      "requires": [
+        "infra.save2"
+      ],
+      "mode": "all",
+      "description": "Комплексная оптимизация энергопотребления снижает эксплуатационные затраты всего цеха.",
+      "effect": "Общее снижение энергопотребления станков на 15% вместо 10%. Не меняет доступный лимит мощности.",
+      "proposal": false,
+      "excludes": []
+    },
+    "infra.supply2": {
+      "name": "Оптимизация поставок",
+      "tier": 2,
+      "price": 6500,
+      "minutes": 4,
+      "requires": [],
+      "mode": "all",
+      "description": "Согласованный график прибытия транспорта уменьшает простой грузовых ворот.",
+      "effect": "Перерыв между завершением разгрузки и следующей поставкой сокращается до 10 секунд при ×1.",
+      "proposal": false,
+      "excludes": []
+    },
+    "infra.supply4": {
+      "name": "Синхронизация транспорта",
+      "tier": 4,
+      "price": 23000,
+      "minutes": 10,
+      "requires": [
+        "infra.supply2"
+      ],
+      "mode": "all",
+      "description": "Диспетчеризация рейсов позволяет сократить ожидание следующего грузовика.",
+      "effect": "Перерыв между поставками сокращается до 5 секунд при ×1. При полном буфере поставка ждёт.",
+      "proposal": false,
+      "excludes": []
+    },
+    "infra.autosale": {
+      "name": "Автоматизация сбыта",
+      "tier": 4,
+      "price": 24000,
+      "minutes": 11,
+      "requires": [],
+      "mode": "all",
+      "description": "Служба сбыта получила возможность самостоятельно оформлять отгрузки при заполнении склада.",
+      "effect": "Открывает автоматическую продажу из отгрузочного дока при заданном пороге заполнения. Ручная продажа сохраняется.",
+      "proposal": false,
+      "excludes": []
+    },
+    "infra.dock5": {
+      "name": "Расширение транспортного комплекса",
+      "tier": 5,
+      "price": 36000,
+      "minutes": 18,
+      "requires": [
+        "infra.dock4"
+      ],
+      "mode": "all",
+      "description": "Новые грузовые участки увеличивают максимальную пропускную способность предприятия.",
+      "effect": "До 5 принимающих и 5 отгрузочных доков — 10 суммарно. Принимающий док закупает один вид сырья, отгрузочный принимает несколько видов продукции.",
+      "proposal": false,
+      "excludes": []
+    }
+  },
+  "gates": [
+    [
+      12000,
+      4
+    ],
+    [
+      50000,
+      7
+    ],
+    [
+      150000,
+      10
+    ],
+    [
+      350000,
+      18
+    ]
+  ],
+  "start": {
+    "money": 16000,
+    "ore": 60,
+    "kw": 50,
+    "belts": 50
+  },
+  "dockFees": [
+    [
+      0,
+      0
+    ],
+    [
+      6000,
+      300
+    ],
+    [
+      8000,
+      500
+    ],
+    [
+      12000,
+      750
+    ],
+    [
+      18000,
+      1000
+    ]
+  ]
+}

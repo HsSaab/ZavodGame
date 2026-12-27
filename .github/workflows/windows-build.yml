@@ -1,90 +1,73 @@
-name: Dirty Profit Windows x64
-
+name: Dirty Profit 0.3 • Windows x64
 on:
   push:
-    branches: [main, feature/dirty-profit-0.2]
+    branches: [main, feature/dirty-profit-0.3]
   workflow_dispatch:
-
 permissions:
   contents: read
 
 jobs:
-  build:
+  portable:
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Install UCRT64 compiler and SDL runtimes
-        uses: msys2/setup-msys2@v2
-        with:
-          msystem: UCRT64
-          update: false
-          install: >-
-            mingw-w64-ucrt-x86_64-gcc
-            mingw-w64-ucrt-x86_64-SDL2
-            mingw-w64-ucrt-x86_64-sdl3
-      - name: Compile and collect runtime libraries
-        shell: msys2 {0}
-        run: |
-          set -euo pipefail
-          mkdir -p dist
-          g++ -std=c++20 -O2 -Wall -Wextra -static-libgcc -static-libstdc++ src/main.cpp -o dist/DirtyProfit.exe -lSDL2
-          # SDL2 compatibility loads SDL3 dynamically (not listed in PE imports).
-          sdl3=$(find /ucrt64/bin -maxdepth 1 -iname 'SDL3.dll' -print -quit)
-          test -n "$sdl3"
-          cp "$sdl3" dist/
-          # Include the imported UCRT64 DLLs recursively.
-          declare -A scanned
-          while true; do
-            changed=0
-            for binary in dist/*.{exe,dll}; do
-              [[ -f "$binary" ]] || continue
-              [[ -z "${scanned[$binary]:-}" ]] || continue
-              scanned["$binary"]=1
-              changed=1
-              while IFS= read -r dll; do
-                source=$(find /ucrt64/bin -maxdepth 1 -iname "$dll" -print -quit)
-                if [[ -n "$source" && ! -f "dist/$(basename "$source")" ]]; then
-                  cp "$source" dist/
-                fi
-              done < <(objdump -p "$binary" | awk '/DLL Name:/{print $3}')
-            done
-            [[ "$changed" -eq 1 ]] || break
-          done
-          cp FONT-LICENSE.txt dist/
-          cp README.md dist/
-          cp -r assets dist/
-          mkdir -p dist/licenses
-          for package in SDL2 SDL3 sdl3 sdl2-compat gcc libwinpthread; do
-            if [[ -d "/ucrt64/share/licenses/$package" ]]; then
-              cp -r "/ucrt64/share/licenses/$package" "dist/licenses/"
-            fi
-          done
-          printf 'Dirty Profit v0.2 | Windows x64\nExtract ALL files to one directory.\nRun DirtyProfit.exe directly.\nNo compiler or MSYS2 required.\n' > dist/START.txt
-          ls -lh dist
-      - name: Run smoke test without MSYS2 in PATH
+      - name: Verify the shipped archive without SDKs on PATH
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
+          $package = 'downloads/DirtyProfit-0.3-Windows-x64.zip'
+          if ((Get-FileHash $package).Hash -ne ((Get-Content "$package.sha256") -split ' ')[0]) { throw "ZIP mismatch" }
+          $location = Join-Path $env:RUNNER_TEMP 'Тест игры 03'
+          Expand-Archive -LiteralPath $package -DestinationPath $location
+          $exe = Join-Path $location 'DirtyProfit.exe'
           $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
           $env:SDL_VIDEODRIVER = 'dummy'
           $env:SDL_RENDER_DRIVER = 'software'
-          $exe = (Resolve-Path 'dist/DirtyProfit.exe').Path
-          New-Item -ItemType Directory -Force smoke | Out-Null
-          Push-Location smoke
-          try {
-            & $exe --test
-            if ($LASTEXITCODE -ne 0) { throw "Smoke test failed ($LASTEXITCODE)" }
-            foreach ($frame in @('start.ppm','choice.ppm','route3.ppm')) {
-              if (!(Test-Path $frame)) { throw "Missing $frame" }
-            }
-          } finally {
-            Pop-Location
+          $proc = Start-Process $exe -ArgumentList '--test' -WorkingDirectory $location -PassThru -Wait
+          if ($proc.ExitCode -ne 0) { throw "Portable smoke failed: $($proc.ExitCode)" }
+          foreach ($image in 'start','choice','route3','month') {
+            if (!(Test-Path (Join-Path $location "$image.ppm"))) { throw "Missing $image" }
           }
-      - name: Upload portable Windows game
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: DirtyProfit-0.2-Windows-x64
-          path: dist/
+          name: DirtyProfit-0.3-Windows-x64
+          path: downloads/DirtyProfit-0.3-Windows-x64.zip
           if-no-files-found: error
-          retention-days: 30
+  source:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          install: mingw-w64-ucrt-x86_64-gcc
+      - name: Build from source using the same SDL2 runtime
+        shell: pwsh
+        run: Expand-Archive downloads/DirtyProfit-0.3-Windows-x64.zip -DestinationPath runtime
+      - shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          dlltool -m i386:x86-64 -d tools/SDL2.def -l SDL2.lib
+          g++ -std=c++20 -Wall -Wextra -O2 src/main.cpp SDL2.lib -o source.exe
+          cp runtime/SDL2.dll .
+          SDL_VIDEODRIVER=dummy SDL_RENDER_DRIVER=software ./source.exe --test
+          test -s month.ppm
+
+  publish:
+    needs: [portable, source]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish this version once, without replacing an earlier release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view v0.3.0 >/dev/null 2>&1; then
+            gh release create v0.3.0 --target "$GITHUB_SHA" --title "Dirty Profit 0.3 — Рабочая смена" --notes-file docs/RELEASE-0.3.md downloads/DirtyProfit-0.3-Windows-x64.zip{,.sha256}
+          fi
