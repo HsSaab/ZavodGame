@@ -29,6 +29,30 @@ jobs:
           foreach ($image in 'start','choice','route3','month') {
             if (!(Test-Path (Join-Path $location "$image.ppm"))) { throw "Missing $image" }
           }
+      - name: Launch normal Windows desktop and close the game window
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $location = Join-Path $env:RUNNER_TEMP 'Тест игры 03'
+          $exe = Join-Path $location 'DirtyProfit.exe'
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+          $p = Start-Process $exe -WorkingDirectory $location -PassThru
+          try {
+            for ($i = 0; $i -lt 50; $i++) {
+              Start-Sleep -Milliseconds 250
+              $p.Refresh()
+              if ($p.HasExited) { throw "Early exit: $($p.ExitCode)" }
+              if ($p.MainWindowHandle -ne 0 -and $p.MainWindowTitle -like 'Dirty Profit*') { break }
+            }
+            if ($p.MainWindowHandle -eq 0 -or $p.MainWindowTitle -notlike 'Dirty Profit*') { throw 'No game window' }
+            Start-Sleep -Seconds 2
+            $p.Refresh()
+            Write-Host "Window: $($p.MainWindowTitle), responding: $($p.Responding)"
+            if (!$p.Responding -or !$p.CloseMainWindow()) { throw 'Unresponsive game' }
+            if (!$p.WaitForExit(10000) -or $p.ExitCode -ne 0) { throw 'Game did not exit cleanly' }
+          } finally {
+            if (!$p.HasExited) { $p.Kill() }
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: DirtyProfit-0.3-Windows-x64

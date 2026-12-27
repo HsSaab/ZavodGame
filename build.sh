@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-set -eu
+set -euo pipefail
 cd "$(dirname "$0")"
+mkdir -p build
+cp -r assets build/
 case "$(uname -s)" in
  MINGW*|MSYS*|UCRT*)
- g++ -std=c++20 -O2 -Wall src/main.cpp -o DirtyProfit.exe -lSDL2 -static-libgcc -static-libstdc++
- cp "$MINGW_PREFIX/bin/SDL2.dll" .
- if [[ -f "$MINGW_PREFIX/bin/SDL3.dll" ]]; then cp "$MINGW_PREFIX/bin/SDL3.dll" .; fi
- ./DirtyProfit.exe ;;
+   unzip -p downloads/DirtyProfit-0.3-Windows-x64.zip SDL2.dll > build/SDL2.dll
+   dlltool -m i386:x86-64 -d tools/SDL2.def -l build/SDL2.lib
+   g++ -std=c++20 -O2 -Wall -Wextra src/main.cpp build/SDL2.lib -o build/DirtyProfit.exe
+   exec ./build/DirtyProfit.exe "$@" ;;
  *)
- mkdir -p build
- cp -r assets build/
- lib=-lSDL2
- if [[ $(uname -s) == Linux ]] && ! pkg-config --exists sdl2; then lib=-l:libSDL2-2.0.so.0; fi
- g++ -std=c++20 -O2 -Wall src/main.cpp -o build/dirty-profit "$lib"
- ./build/dirty-profit "$@" ;;
+   lib=-lSDL2
+   if [[ $(uname -s) == Linux ]] && ! pkg-config --exists sdl2; then lib=-l:libSDL2-2.0.so.0; fi
+   g++ -std=c++20 -O2 -Wall -Wextra src/main.cpp -o build/dirty-profit "$lib"
+   exec ./build/dirty-profit "$@" ;;
 esac

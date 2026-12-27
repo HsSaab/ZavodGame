@@ -1,18 +1,19 @@
 @echo off
+setlocal
 cd /d "%~dp0"
-if exist DirtyProfit.exe goto run
-set "PATH=C:\msys64\ucrt64\bin;%PATH%"
-where g++ >nul 2>nul || goto missing
-g++ -std=c++20 -O2 src/main.cpp -o DirtyProfit.exe -lSDL2 -static-libgcc -static-libstdc++
+set "GAME=DirtyProfit-0.3"
+set "DP_ZIP=downloads\DirtyProfit-0.3-Windows-x64.zip"
+if exist "%GAME%\DirtyProfit.exe" goto launch
+if not exist "%DP_ZIP%" goto missing
+powershell.exe -NoProfile -Command "$ErrorActionPreference='Stop'; $p=$env:DP_ZIP; if((Get-FileHash -LiteralPath $p).Hash -ne ((Get-Content -LiteralPath ($p+'.sha256')) -split ' ')[0]){throw 'Wrong checksum'}; Expand-Archive -LiteralPath $p -DestinationPath $env:GAME"
 if errorlevel 1 goto missing
-copy /Y "C:\msys64\ucrt64\bin\SDL2.dll" . >nul
-copy /Y "C:\msys64\ucrt64\bin\SDL3.dll" . >nul
-:run
-DirtyProfit.exe
-if errorlevel 1 pause
+:launch
+if not exist "%GAME%\SDL2.dll" goto missing
+if not exist "%GAME%\assets\yard.rgb" goto missing
+start "" /D "%CD%\%GAME%" "%CD%\%GAME%\DirtyProfit.exe"
 exit /b
 :missing
-echo Open MSYS2 UCRT64 and run:
-echo pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-SDL2 mingw-w64-ucrt-x86_64-sdl3
-echo See README.md for custom MSYS2 locations.
+echo Please extract the entire downloads\DirtyProfit-0.3-Windows-x64.zip
+echo into a new folder. Then open DirtyProfit.exe directly.
 pause
+exit /b 1
