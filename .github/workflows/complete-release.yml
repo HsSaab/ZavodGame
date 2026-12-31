@@ -1,49 +1,46 @@
-name: Check public v0.3.1 downloads and devlog media
+name: Update the published 0.3.1 release description
 on:
   push:
     branches: ['publication/0.3.1']
     paths: ['.github/workflows/complete-release.yml']
-permissions: {}
+permissions:
+  contents: read
 jobs:
-  downloads:
+  notes:
+    if: github.repository == 'HsSaab/ZavodGame'
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 5
+    permissions:
+      contents: write
     steps:
-      - name: Download the public files without credentials and check hashes
+      - uses: actions/checkout@v6
+        with:
+          ref: 7d44b11c9e15c892d1363f8c35a67d284425bb75
+          persist-credentials: false
+      - name: Save and verify the bilingual release description
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           trap 'echo "::error::Failed on line $LINENO"' ERR
-          base=https://github.com/HsSaab/ZavodGame/releases/download/v0.3.1
-          media=https://raw.githubusercontent.com/HsSaab/ZavodGame/v0.3.1
-          fetch() { curl --fail --silent --show-error --location --retry 3 --max-time 100 --proto '=https' --proto-redir '=https' "$1" -o "$2"; }
-          fetch "$base/SHA256SUMS.txt" SHA256SUMS.txt
-          echo 'cbacc218efa08d97d64e01c28887043d8934e0717ac4792be1c4b10b679745e3  SHA256SUMS.txt' | sha256sum -c -
-          for locale in README.md README.en.md; do
-            fetch "$media/$locale" "$locale"
-          done
-          for archive in DirtyProfit-0.3.1-{Linux-x64,Windows-x64,macOS-Universal2}.zip; do
-            grep -Fq "$base/$archive" README.md
-            grep -Fq "$base/$archive" README.en.md
-            fetch "$base/$archive" "$archive"
-          done
-          sha256sum -c SHA256SUMS.txt
-          for file in *.zip; do
-            unzip -q "$file"
-            (cd "${file%.zip}" && sha256sum -c SHA256SUMS.txt && grep -F '009c187295a841657f398b3a7d39eac082dac53e' START.txt)
-          done
-          for picture in workshop.gif melting.png shipping.png route3.png choice.png accounts.png; do
-            grep -Fq "preview/0.3.1/$picture" README.md
-            grep -Fq "preview/0.3.1/$picture" README.en.md
-            fetch "$media/preview/0.3.1/$picture" "$picture"
-          done
-          sha256sum -c - <<'CHECKS'
-          84884678f670177c8afbbc468c32631fa311e404776f963b0a0aca01ca72e1a2  README.md
-          90a552fd7b5a1a6556e545dc6fd1089c4f88d4ed78efdc25f6e3c7fcba567df3  README.en.md
-          14899d89abe35f9aec486382f031b8d71d0294a9a28794967c34a4cb8372e903  workshop.gif
-          b7401de4d99812f9b11052a4b8dcc5ab45ae857905615b562c56f538387d576f  accounts.png
-          b3474596fbc949f0cd1bb275b4ba6cf80c1a8ca61b732230571b1533c3b7c134  choice.png
-          264c74cbb439414023000628fa982e3ec996826d627e9bf4a8803c91cc319bc4  melting.png
-          d9f0692cde8a4120f716e6020acd779c756dd5cbc56aa797036a782059033ebe  route3.png
-          ec48e97de1558e8f40c4117d70d88721ab6c08b66224ed29487836f3725ed082  shipping.png
-          CHECKS
-          echo "::notice::All three public game archives, their contents, both README files and all six images were downloaded without credentials and verified."
+          endpoint="repos/$GITHUB_REPOSITORY/releases/505595803"
+          notes=docs/RELEASE-0.3.1.md
+          gh api "$endpoint" > before.json
+          jq -e '.id==505595803 and .tag_name=="v0.3.1" and .draft==false and .prerelease==false and (.assets|length)==4' before.json
+          if ! gh api --method PATCH "$endpoint" -F "body=@$notes" > after.json 2>diagnostics.txt; then
+            echo "::error::$(head -c 380 diagnostics.txt)"
+            exit 1
+          fi
+          python3 - <<'PY'
+          import json, pathlib
+          before = json.loads(pathlib.Path("before.json").read_text())
+          after = json.loads(pathlib.Path("after.json").read_text())
+          notes = pathlib.Path("docs/RELEASE-0.3.1.md").read_text()
+          for field in ("id", "tag_name", "name", "draft", "prerelease", "published_at"):
+              assert before[field] == after[field], field
+          def assets(release):
+              return {a["id"]: (a["name"], a["digest"], a["size"]) for a in release["assets"]}
+          assert assets(before) == assets(after)
+          assert after["body"].replace("\r\n", "\n").strip() == notes.strip()
+          print("::notice::The release now shows the shorter description. All asset IDs and digests match.")
+          PY
