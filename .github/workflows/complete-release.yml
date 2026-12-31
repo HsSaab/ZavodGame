@@ -1,66 +1,49 @@
-name: Verify uploaded files and publish the existing 0.3.1 draft
+name: Check public v0.3.1 downloads and devlog media
 on:
   push:
     branches: ['publication/0.3.1']
     paths: ['.github/workflows/complete-release.yml']
-permissions:
-  contents: read
+permissions: {}
 jobs:
-  publish:
-    if: github.repository == 'HsSaab/ZavodGame'
+  downloads:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
-    permissions:
-      actions: read
-      contents: write
     steps:
-      - uses: actions/checkout@v6
-        with:
-          ref: v0.3.1
-          persist-credentials: false
-      - uses: actions/download-artifact@v7
-        with:
-          github-token: ${{ github.token }}
-          run-id: 52998880365
-          artifact-ids: 18343024273
-          merge-multiple: true
-          path: verified
-      - name: Compare draft assets with all tested packages, then publish by release ID
-        working-directory: verified
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Download the public files without credentials and check hashes
         run: |
           set -euo pipefail
           trap 'echo "::error::Failed on line $LINENO"' ERR
-          tagsha=009c187295a841657f398b3a7d39eac082dac53e
-          repo="repos/$GITHUB_REPOSITORY"
-          test "$(git rev-parse HEAD)" = "$tagsha"
-          test "$(gh api "$repo/actions/runs/52998880365" --jq .head_sha)" = "$tagsha"
-          for job in 164099777484 164099777933 164101902870 164101902903 164101902966 164104721666; do
-            gh api "$repo/actions/jobs/$job" --jq '[.run_id,.conclusion]|join(" ")' | grep -Fx '52998880365 success'
+          base=https://github.com/HsSaab/ZavodGame/releases/download/v0.3.1
+          media=https://raw.githubusercontent.com/HsSaab/ZavodGame/v0.3.1
+          fetch() { curl --fail --silent --show-error --location --retry 3 --max-time 100 --proto '=https' --proto-redir '=https' "$1" -o "$2"; }
+          fetch "$base/SHA256SUMS.txt" SHA256SUMS.txt
+          echo 'cbacc218efa08d97d64e01c28887043d8934e0717ac4792be1c4b10b679745e3  SHA256SUMS.txt' | sha256sum -c -
+          for locale in README.md README.en.md; do
+            fetch "$media/$locale" "$locale"
           done
-          archives=(DirtyProfit-0.3.1-{Linux-x64,Windows-x64,macOS-Universal2}.zip)
-          for file in "${archives[@]}"; do
-            sha256sum -c "$file.sha256"
-            unzip -p "$file" "${file%.zip}/START.txt" | grep -F "$tagsha"
+          for archive in DirtyProfit-0.3.1-{Linux-x64,Windows-x64,macOS-Universal2}.zip; do
+            grep -Fq "$base/$archive" README.md
+            grep -Fq "$base/$archive" README.en.md
+            fetch "$base/$archive" "$archive"
           done
-          sha256sum "${archives[@]}" > SHA256SUMS.txt
-          gh api "$repo/releases/505595803" > draft.json
-          python3 - <<'PY'
-          import hashlib, json, pathlib
-          draft=json.loads(pathlib.Path("draft.json").read_text())
-          assert draft["id"]==505595803 and draft["draft"] and draft["tag_name"]=="v0.3.1"
-          assert draft["body"].replace("\r\n","\n").strip()==pathlib.Path("../docs/RELEASE-0.3.1.md").read_text().strip()
-          files=[*pathlib.Path(".").glob("DirtyProfit-0.3.1-*.zip"),pathlib.Path("SHA256SUMS.txt")]
-          checksums={p.name:"sha256:"+hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
-          remote={a["name"]:a["digest"] for a in draft["assets"] if a["state"]=="uploaded"}
-          assert len(files)==len(draft["assets"])==4 and remote==checksums, (remote,checksums)
-          print("::notice::All uploaded archives and SHA256SUMS.txt match the tested artifact for 009c187")
-          PY
-          test "$(gh api "$repo/git/ref/tags/v0.3.1" --jq .object.sha)" = "$tagsha"
-          if ! gh api --method PATCH "$repo/releases/505595803" -F draft=false -F prerelease=false -f make_latest=true > result.json 2>diagnostics; then
-            echo "::error::$(head -c 380 diagnostics)"
-            echo "::error::$(head -c 380 result.json)"
-            exit 1
-          fi
-          jq -e '(.draft==false) and (.tag_name=="v0.3.1") and (.assets|length==4)' result.json
+          sha256sum -c SHA256SUMS.txt
+          for file in *.zip; do
+            unzip -q "$file"
+            (cd "${file%.zip}" && sha256sum -c SHA256SUMS.txt && grep -F '009c187295a841657f398b3a7d39eac082dac53e' START.txt)
+          done
+          for picture in workshop.gif melting.png shipping.png route3.png choice.png accounts.png; do
+            grep -Fq "preview/0.3.1/$picture" README.md
+            grep -Fq "preview/0.3.1/$picture" README.en.md
+            fetch "$media/preview/0.3.1/$picture" "$picture"
+          done
+          sha256sum -c - <<'CHECKS'
+          84884678f670177c8afbbc468c32631fa311e404776f963b0a0aca01ca72e1a2  README.md
+          90a552fd7b5a1a6556e545dc6fd1089c4f88d4ed78efdc25f6e3c7fcba567df3  README.en.md
+          14899d89abe35f9aec486382f031b8d71d0294a9a28794967c34a4cb8372e903  workshop.gif
+          b7401de4d99812f9b11052a4b8dcc5ab45ae857905615b562c56f538387d576f  accounts.png
+          b3474596fbc949f0cd1bb275b4ba6cf80c1a8ca61b732230571b1533c3b7c134  choice.png
+          264c74cbb439414023000628fa982e3ec996826d627e9bf4a8803c91cc319bc4  melting.png
+          d9f0692cde8a4120f716e6020acd779c756dd5cbc56aa797036a782059033ebe  route3.png
+          ec48e97de1558e8f40c4117d70d88721ab6c08b66224ed29487836f3725ed082  shipping.png
+          CHECKS
+          echo "::notice::All three public game archives, their contents, both README files and all six images were downloaded without credentials and verified."
