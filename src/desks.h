@@ -1,5 +1,5 @@
 #pragma once
-void head(string s, string sub = "") {
+inline void Session::head(string s, string sub) {
   panelBox(30, 26, 1220, 666);
   big(60, 47, s);
   right(1172, 57, sub, gold);
@@ -7,8 +7,8 @@ void head(string s, string sub = "") {
   if (button(1184, 49, 42, "X"))
     closePane();
 }
-bool switcher(int x, int y, int w, string s, int &n, int min, int max,
-              int step = 1) {
+inline bool Session::switcher(int x, int y, int w, string s, int &n, int min, int max,
+              int step) {
   bool hit = false;
   if (button(x, y, 36, "<")) {
     n = n - step < min ? max : n - step;
@@ -21,7 +21,7 @@ bool switcher(int x, int y, int w, string s, int &n, int min, int max,
   center(x + w / 2, y + 5, fit(s, w - 74), cream);
   return hit;
 }
-void manual() {
+inline void Session::manual() {
   head("СПРАВОЧНИК СМЕНЫ", "ЦЕХ N 7    /    0.3");
   string docs[][2] = {
       {"Первая партия",
@@ -53,7 +53,7 @@ void manual() {
     wrap(x, y + 30, 550, docs[j][1]);
   }
 }
-void newspaper() {
+inline void Session::newspaper() {
   tint(0, 0, X, Y, ink, 145);
   plate(151, 30, 978, 663, paper, 0x6a4930);
   frame(165, 43, 950, 635, 0x886948);
@@ -133,7 +133,7 @@ void newspaper() {
     closePane();
   }
 }
-void powerDesk() {
+inline void Session::powerDesk() {
   head("ЭНЕРГОСНАБЖЕНИЕ", money(g.available()) + " р. доступно");
   for (int j = 0; j < 3; j++) {
     int x = 62 + j * 390;
@@ -177,7 +177,7 @@ void powerDesk() {
     tech = infra_power;
   }
 }
-void scienceDesk() {
+inline void Session::scienceDesk() {
   head("НАУЧНЫЙ ОТДЕЛ", "Уровень " + to_string(g.tier) + "    /    " +
                             to_string(g.science()) + "%    /    " +
                             money(g.available()) + " р.");
@@ -359,7 +359,7 @@ void scienceDesk() {
              cyan);
   }
 }
-void market() {
+inline void Session::market() {
   head("ГРУЗОВЫЕ ВОРОТА", "Счёт   " + money(g.available()) + " р.");
   for (int side = 0; side < 2; side++) {
     label(62, 117 + side * 252, side ? "ОТГРУЗКА" : "ПРИЁМКА", gold);
@@ -527,7 +527,7 @@ void market() {
       label(390, 510, "Готовая продукция ещё не поступила", muted);
   }
 }
-void reports() {
+inline void Session::reports() {
   head("БУХГАЛТЕРИЯ", "Касса " + money(g.cash) + " р.");
   string kinds[] = {"Сводка", "Доходы", "Расходы", "Производство"};
   for (int i = 0; i < 4; i++)
@@ -629,7 +629,7 @@ void reports() {
   if (button(1058, 622, 150, "Позже"))
     scroll = std::max(0, scroll - 6);
 }
-void summary() {
+inline void Session::summary() {
   panelBox(255, 66, 770, 570);
   big(301, 99, "ИТОГИ СМЕНЫ");
   right(973, 115, date(g.day), gold);
@@ -654,7 +654,7 @@ void summary() {
     autosave();
   }
 }
-void maps() {
+inline void Session::maps() {
   head("ДИСПЕТЧЕРСКАЯ", "Средние с начала смены");
   int keys[] = {-1, infra_prodmap, infra_logmap, infra_powermap};
   string list[] = {"Обычный вид", "Загрузка станков", "Транспорт", "Энергия"};
@@ -684,7 +684,7 @@ void maps() {
     return;
   }
   vector<int> list2 = g.live;
-  std::stable_sort(list2.begin(), list2.end(), [](int a, int b) {
+  std::stable_sort(list2.begin(), list2.end(), [this](int a, int b) {
     auto lost = [](auto &v) {
       return v.machine() ? v.elapsed - v.active : v.blocked;
     };
@@ -718,8 +718,7 @@ void maps() {
     scroll += 8;
 }
 
-int book = 1;
-void recipeDesk() {
+inline void Session::recipeDesk() {
   head("ТЕХНОЛОГИЧЕСКИЕ КАРТЫ", "26 рецептов    /    цена за единицу");
   int page = (book - 1) / 10;
   if (button(60, 113, 80, "<")) {

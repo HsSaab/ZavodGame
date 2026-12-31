@@ -1,12 +1,12 @@
 #pragma once
-double uiScale() { return 1 - opt.scale * .05; }
-int worldX(int x) { return int(cx + (x - 640) * uiScale() / zoom); }
-int worldY(int y) { return int(cy + (y - 360) * uiScale() / zoom); }
-int hoverCell() {
+inline double Session::uiScale() { return 1 - opt.scale * .05; }
+inline int Session::worldX(int x) { return int(cx + (x - 640) * uiScale() / zoom); }
+inline int Session::worldY(int y) { return int(cy + (y - 360) * uiScale() / zoom); }
+inline int Session::hoverCell() {
   int x = worldX(mx) - GX, y = worldY(my) - GY;
   return x < 0 || y < 0 ? -1 : cell(x / TW, y / TH);
 }
-int hoveredBay() {
+inline int Session::hoveredBay() {
   int x = worldX(mx), y = worldY(my);
   for (int j = 0; j < 10; j++) {
     int u = j < 5 ? 12 : 1176, v = GY + rows[j % 5] * 36;
@@ -15,7 +15,7 @@ int hoveredBay() {
   }
   return -1;
 }
-void world() {
+inline void Session::drawFactory() {
   auto &f = view();
   workshop(f.tick, plan.open || opt.grid);
   int at = hoverCell();
@@ -91,6 +91,9 @@ void world() {
                                  : red,
           2);
   }
+}
+inline void Session::world() {
+  drawFactory();
   static Color raw[X * Y];
   std::copy_n(pixels, X * Y, raw);
   for (int y = 0; y < Y; y++) {
@@ -102,14 +105,14 @@ void world() {
     }
   }
 }
-void toggle() {
+inline void Session::toggle() {
   if (speed) {
     oldSpeed = speed;
     speed = 0;
   } else
     speed = oldSpeed;
 }
-void project() {
+inline void Session::project() {
   if (!plan.open)
     plan.begin(g);
   grouping = false;
@@ -119,7 +122,7 @@ void project() {
   drag = false;
   closePane();
 }
-void endPlan(bool commit) {
+inline void Session::endPlan(bool commit) {
   if (commit && !plan.commit(g)) {
     tip = "Недостаточно средств. Измените проект";
     return;
@@ -129,11 +132,11 @@ void endPlan(bool commit) {
   sel = anchor = -1;
   closePane();
 }
-void mark() {
+inline void Session::mark() {
   if (plan.open)
     plan.remember();
 }
-void inspect() {
+inline void Session::inspect() {
   auto &f = view();
   if (sel < 0 || !f.b[sel].kind) {
     closePane();
@@ -346,7 +349,7 @@ void inspect() {
     }
   }
 }
-void place(int cur, bool fresh) {
+inline void Session::place(int cur, bool fresh) {
   if (cur < 0 || !tool || !plan.open)
     return;
   if (fresh) {
@@ -391,7 +394,7 @@ void place(int cur, bool fresh) {
   if (!tip.empty() && tool == Belt)
     drag = false;
 }
-void clockface() {
+inline void Session::clockface() {
   disk(640, 36, 36, ink);
   disk(640, 36, 34, 0xb9a888);
   disk(640, 36, 31, 0x35312b);
@@ -406,7 +409,7 @@ void clockface() {
   }
   disk(640, 36, 3, gold);
 }
-void openDesk(int p) {
+inline void Session::openDesk(int p) {
   closePane();
   panel = p;
   sel = -1;
@@ -421,7 +424,7 @@ void openDesk(int p) {
     product = 0;
   }
 }
-void hud() {
+inline void Session::hud() {
   auto &f = view();
   box(0, 0, 1280, 62, coal);
   box(0, 61, 1280, 2, 0xb69256);
@@ -572,7 +575,7 @@ void hud() {
           "Сначала освободите занятые секции. Удерживайте ЛКМ для демонтажа.",
           muted);
 }
-void play() {
+inline void Session::play() {
   if (panel) {
     if (panel != Inspect && panel != Paper)
       tint(0, 0, X, Y, 0x211c18, 145);
@@ -674,10 +677,8 @@ void play() {
     label(x + 11, y + 4, s);
   }
 }
-void advance() {
-  if (screen != Play || plan.open || g.closed || !speed ||
-      (panel && panel != Inspect && panel != Shop && panel != Power &&
-       !(panel == Paper && !g.issue)))
+inline void Session::advance() {
+  if (!canAdvance())
     return;
   g.step();
   if (!g.notice.empty()) {
@@ -690,7 +691,7 @@ void advance() {
     autosave();
   }
 }
-void keyDown(int k, bool ctrl) {
+inline void Session::keyDown(int k, bool ctrl) {
   if (k == 41) {
     if (screen != Play) {
       if (screen != Title)
@@ -776,19 +777,12 @@ void keyDown(int k, bool ctrl) {
   if (k == opt.keys[4])
     loadGame("quick");
 }
-void ui() {
-  static Color scene[X * Y], original[X * Y];
-  bool resize = screen == Play && opt.scale;
-  if (screen == Title || screen == New || screen == Credits ||
+inline bool Session::onTitle() const {
+  return screen == Title || screen == New || screen == Credits ||
       ((screen == Settings || screen == Slots || screen == Confirm) &&
-       back == Title))
-    title();
-  else
-    world();
-  if (resize) {
-    std::copy_n(pixels, X * Y, scene);
-    std::copy_n(pixels, X * Y, original);
-  }
+       back == Title);
+}
+inline void Session::overlay() {
   if (screen == Play)
     play();
   else
@@ -798,6 +792,19 @@ void ui() {
     plate(640 - w / 2, 547, w, 36, ink);
     center(640, 555, fit(tip, w - 12), gold);
   }
+}
+inline void Session::ui() {
+  static Color scene[X * Y], original[X * Y];
+  bool resize = screen == Play && opt.scale;
+  if (onTitle())
+    title();
+  else
+    world();
+  if (resize) {
+    std::copy_n(pixels, X * Y, scene);
+    std::copy_n(pixels, X * Y, original);
+  }
+  overlay();
   if (resize) {
     for (int y = 0; y < Y; y++)
       for (int x = 0; x < X; x++) {
@@ -809,13 +816,13 @@ void ui() {
     std::copy_n(scene, X * Y, pixels);
   }
 }
-void wheel(int delta) {
+inline void Session::wheel(int delta) {
   double old = zoom;
   zoom = std::clamp(zoom * pow(1.15, delta), .75, 2.5);
   cx += (mx - 640) * uiScale() * (1 / old - 1 / zoom);
   cy += (my - 360) * uiScale() * (1 / old - 1 / zoom);
 }
-void screenshot(string name) {
+inline void Session::screenshot(string name) {
   ui();
 
   std::ofstream f(name + ".ppm", std::ios::binary);
