@@ -40,20 +40,19 @@ if target == "linux":
     extension = "profit.so"
     env.Append(CXXFLAGS=["-fPIC"])
     env.Append(LINKFLAGS=["-static-libstdc++", "-static-libgcc", "-Wl,-z,defs", "-s"])
+elif target == "windows":
+    mingw = build / "mingw/usr/bin"
+    env.PrependENVPath("PATH", str(mingw))
+    env["CXX"] = "x86_64-w64-mingw32-g++-posix"
+    env["SHLINK"] = "$CXX"
+    env["SHCXXFLAGS"] = "$CXXFLAGS"
+    env.Append(LINKFLAGS=["-static", "-s", "-Wl,--no-insert-timestamp"])
+    extension = "profit.dll"
 else:
     zig = build / "buildtools" / "ziglang" / "zig"
-    triple = {"windows": "x86_64-windows-gnu", "mac-intel": "x86_64-macos",
-              "mac-arm": "aarch64-macos"}[target]
+    triple = "x86_64-macos" if target == "mac-intel" else "aarch64-macos"
     env["CXX"] = '"%s" c++ -target %s' % (zig, triple)
-    env["SHLINK"] = "$CXX"
-    extension = "profit.dll" if target == "windows" else target + ".dylib"
-    env.Append(LINKFLAGS=["-s"])
-    if target == "windows":
-        env["SHCXXFLAGS"] = "$CXXFLAGS"
-    else:
-        env.Append(CXXFLAGS=["-fPIC"])
-env["SHLIBPREFIX"] = ""
-env["SHLIBSUFFIX"] = Path(extension).suffix
+    env.Append(CXXFLAGS=["-fPIC"])
 # Четыре объединённые единицы трансляции сокращают время сборки
 # библиотеки на небольшом облачном исполнителе.
 files = []
@@ -68,4 +67,10 @@ for root in (cpp, generated):
             unit.write_text(content)
         files += env.SharedObject(str(unit))
 files += env.SharedObject(str(objects / "profit.os"), str(project / "native" / "profit.cpp"))
-Default(env.SharedLibrary(str(project / "bin" / extension), files))
+if target.startswith("mac-"):
+    # Проверка компиляции кода, без подмены SDK macOS.
+    Default(files)
+else:
+    env["SHLIBPREFIX"] = ""
+    env["SHLIBSUFFIX"] = Path(extension).suffix
+    Default(env.SharedLibrary(str(project / "bin" / extension), files))

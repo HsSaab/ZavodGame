@@ -95,6 +95,7 @@ def engine(archive):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--layer", type=Path, help="Сохранённый слой Godot CI")
+    parser.add_argument("--windows", action="store_true")
     parser.add_argument("--xvfb", action="store_true")
     args = parser.parse_args()
     (ROOT / "bin").mkdir(parents=True, exist_ok=True)
@@ -104,6 +105,11 @@ def main():
                         "scons==4.9.1", "ziglang==0.13.0"], check=True)
     with ThreadPoolExecutor(6) as pool:
         list(pool.map(cpp, manifest("godot-cpp.sha256").items()))
+    if args.windows:
+        dest = ROOT / "mingw"
+        for path, digest in manifest("mingw.sha256").items():
+            download("https://deb.debian.org/debian/pool/main/" + path, dest / path, digest)
+            subprocess.run(["dpkg-deb", "-x", str(dest / path), str(dest)], check=True)
     engine(args.layer)
     if args.xvfb and not shutil.which("Xvfb"):
         pkg = ROOT / "xvfb.deb"
