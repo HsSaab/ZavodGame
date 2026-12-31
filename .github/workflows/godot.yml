@@ -5,6 +5,7 @@ on:
     paths-ignore: ['references/**', '**/*.md']
   push:
     branches: [feature/0.3.1-godot, main]
+    paths-ignore: ['references/**', '**/*.md']
     tags: ['v0.3.1*']
   workflow_dispatch:
 permissions:
@@ -48,7 +49,7 @@ jobs:
       - name: Install build tools
         run: |
           apt-get update
-          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends git ca-certificates curl g++ python3 python3-pip xauth xvfb x11-xkb-utils libgl1 libgl1-mesa-dri libxinerama1 libxcursor1 libxi6 libxrandr2 libasound2t64 libxss1 libxext6 libxrender1 libfontconfig1 libxkbcommon0 unzip
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends git ca-certificates curl g++ python3 python3-pip xauth xvfb x11-xkb-utils libgl1 libgl1-mesa-dri libxinerama1 libxcursor1 libxi6 libxrandr2 libasound2t64 libxss1 libxext6 libxrender1 libfontconfig1 libxkbcommon0 unzip python3-pil libsdl2-2.0-0
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
@@ -70,6 +71,7 @@ jobs:
             ./DirtyProfit.x86_64 --headless -- --test --legacy="$GITHUB_WORKSPACE/build/compat/original-slots"
             LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1600x900x24' ./DirtyProfit.x86_64 --audio-driver Dummy -- --capture="$PROBE/frames"
             test "$(find "$PROBE/frames" -name '*.png' | wc -l)" -eq 19
+            "$GITHUB_WORKSPACE/tests/frames.sh" "$PROBE/frames"
           } 2>&1 | tee "$PROBE/build.log"
       - name: Show build diagnostics on the failed check
         if: failure()
@@ -161,10 +163,11 @@ jobs:
           codesign --verify --deep --strict --verbose=2 "$app" 2>&1 | tee signing.log
           "$exe" --headless -- --test 2>&1 | tee verify.log
           grep -q 'DIRTY_PROFIT days=30 frames=0 failures=0' verify.log
-          "$exe" --audio-driver Dummy --quit-after 20
+          "$exe" --audio-driver Dummy --quit-after 20 2>&1 | tee window.log
+          if grep -Eq 'SCRIPT ERROR:|SHADER ERROR:|ERROR:' window.log; then exit 1; fi
       - if: failure()
         run: |
-          for f in signing.log verify.log; do
+          for f in signing.log verify.log window.log; do
             if test -f "$f"; then
               tail -12 "$f" | while read -r line; do echo "::error title=$f::$line"; done
             fi
@@ -176,6 +179,7 @@ jobs:
           path: |
             signing.log
             verify.log
+            window.log
   candidate:
     if: startsWith(github.ref, 'refs/tags/v0.3.1')
     needs: [core, build, windows, mac]
