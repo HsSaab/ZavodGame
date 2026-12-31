@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -32,7 +32,7 @@ jobs:
             godot/tests/check_base.sh
             ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 SANITIZE=1 tests/core.sh
           } 2>&1 | tee tests.log
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: core-log
@@ -49,7 +49,7 @@ jobs:
         run: |
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends git ca-certificates curl g++ python3 python3-pip xauth xvfb x11-xkb-utils libgl1 libgl1-mesa-dri libxinerama1 libxcursor1 libxi6 libxrandr2 libasound2t64 libxss1 libxext6 libxrender1 libfontconfig1 libxkbcommon0 unzip
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -59,7 +59,7 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           source godot/tools/env.sh
           {
-            python3 godot/tools/setup.py --windows --xvfb
+            python3 -u godot/tools/setup.py --windows --xvfb --github
             godot/tools/export.sh
             tests/compat.sh
             cd "$PROBE/archives"
@@ -71,14 +71,26 @@ jobs:
             LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1600x900x24' ./DirtyProfit.x86_64 --audio-driver Dummy -- --capture="$PROBE/frames"
             test "$(find "$PROBE/frames" -name '*.png' | wc -l)" -eq 19
           } 2>&1 | tee "$PROBE/build.log"
-      - uses: actions/upload-artifact@v4
+      - name: Show build diagnostics on the failed check
+        if: failure()
+        run: |
+          if test -f build/probe/build.log; then
+            python3 - <<'PY'
+          import pathlib, re
+          log = pathlib.Path('build/probe/build.log').read_text(errors='replace')
+          msg = re.sub(r'https?://[^\s]+', '<url>', log[-2300:])
+          msg = re.sub(r'\x1b\[[0-9;]*m', '', msg)
+          print("::error title=Build log::" + msg.replace("%","%25").replace("\r","%0D").replace("\n","%0A"))
+          PY
+          fi
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: build-log-and-frames
           path: |
             build/probe/build.log
             build/probe/frames/*.png
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: packages
           if-no-files-found: error
@@ -90,7 +102,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 12
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: packages
       - shell: pwsh
@@ -131,7 +143,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: packages
       - shell: bash
@@ -154,11 +166,11 @@ jobs:
     needs: [core, build, windows, mac]
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: packages
       - run: sha256sum -c ./*.sha256
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: verified-${{ github.ref_name }}
           path: |

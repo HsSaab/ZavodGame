@@ -1,7 +1,5 @@
 name: Dirty Profit 0.3 • Windows x64
 on:
-  push:
-    branches: [main, feature/dirty-profit-0.3]
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,7 +9,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Verify the shipped archive without SDKs on PATH
         shell: pwsh
         run: |
@@ -53,7 +51,7 @@ jobs:
           } finally {
             if (!$p.HasExited) { $p.Kill() }
           }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: DirtyProfit-0.3-Windows-x64
           path: downloads/DirtyProfit-0.3-Windows-x64.zip
@@ -62,7 +60,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64
@@ -79,19 +77,3 @@ jobs:
           cp runtime/SDL2.dll .
           SDL_VIDEODRIVER=dummy SDL_RENDER_DRIVER=software ./source.exe --test
           test -s month.ppm
-
-  publish:
-    needs: [portable, source]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - name: Publish this version once, without replacing an earlier release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if ! gh release view v0.3.0 >/dev/null 2>&1; then
-            gh release create v0.3.0 --target "$GITHUB_SHA" --title "Dirty Profit 0.3 — Рабочая смена" --notes-file docs/RELEASE-0.3.md downloads/DirtyProfit-0.3-Windows-x64.zip{,.sha256}
-          fi

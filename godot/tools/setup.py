@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tarfile
 import urllib.request
+from zipfile import ZipFile
 
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parents[1] / "build" / "probe"
@@ -39,7 +40,8 @@ def download(url, output, digest):
         return
     output.parent.mkdir(exist_ok=True, parents=True)
     tmp = output.with_suffix(output.suffix + ".part")
-    subprocess.run(["curl", "-fsSL", "--retry", "3", url, "-o", str(tmp)], check=True)
+    print("Загрузка", output.name)
+    subprocess.run(["curl", "-fsSL", "--retry", "4", "--retry-all-errors", url, "-o", str(tmp)], check=True)
     if not matches(tmp, digest):
         raise ValueError(f"Контрольная сумма {output}")
     tmp.replace(output)
@@ -92,12 +94,60 @@ def engine(archive):
         raise ValueError(list(needed))
 
 
+def github_sources():
+    # Те же файлы, что и при установке через CDN. Проверяем каждый файл до
+    # использования. Не запускаем загруженный код из непроверенного архива.
+    def fetch(url, name):
+        path = ROOT / name
+        subprocess.run(["curl", "-fsSL", "--retry", "4", "--retry-all-errors",
+                        url, "-o", str(path)], check=True)
+        return path
+
+    def install(stream, target, digest, execute=False):
+        target.parent.mkdir(parents=True, exist_ok=True)
+        tmp = target.with_suffix(target.suffix + ".part")
+        with tmp.open("wb") as out:
+            shutil.copyfileobj(stream, out)
+        if not matches(tmp, digest):
+            raise ValueError(f"Контрольная сумма {target.name}")
+        tmp.chmod(0o755 if execute else 0o644)
+        tmp.replace(target)
+
+    sources = manifest("godot-cpp.sha256")
+    cpp_dir = ROOT / "cpp"
+    tag = "godot-4.5-stable"
+    if not all(matches(cpp_dir / f, h) for f, h in sources.items()):
+        archive = fetch(f"https://codeload.github.com/godotengine/godot-cpp/zip/refs/tags/{tag}", "cpp.zip")
+        with ZipFile(archive) as z:
+            for path, digest in sources.items():
+                with z.open(f"godot-cpp-{tag}/{path}") as src:
+                    install(src, cpp_dir / path, digest)
+    url = "https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_"
+    editor = ROOT / "bin/godot"
+    if not matches(editor, ENGINE):
+        with ZipFile(fetch(url + "linux.x86_64.zip", "editor.zip")) as z:
+            with z.open("Godot_v4.7.2-stable_linux.x86_64") as src:
+                install(src, editor, ENGINE, True)
+    templates = manifest("templates.sha256")
+    if not all(matches(TEMPLATES / f, h) for f, h in templates.items()):
+        with ZipFile(fetch(url + "export_templates.tpz", "templates.tpz")) as z:
+            for path, digest in templates.items():
+                with z.open(f"templates/{path}") as src:
+                    install(src, TEMPLATES / path, digest, path.startswith("linux"))
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--layer", type=Path, help="Сохранённый слой Godot CI")
     parser.add_argument("--windows", action="store_true")
     parser.add_argument("--xvfb", action="store_true")
+    parser.add_argument("--github", action="store_true", help="Загрузить Godot и шаблоны с GitHub")
     args = parser.parse_args()
+    if args.github:
+        try:
+            github_sources()
+        except (subprocess.CalledProcessError, KeyError, ValueError) as err:
+            print("Используем резервный источник с теми же SHA-256.", err)
     (ROOT / "bin").mkdir(parents=True, exist_ok=True)
     deps = ROOT / "buildtools"
     if not all((deps / pkg).is_dir() for pkg in ("ziglang-0.13.0.dist-info", "scons-4.9.1.dist-info")):
