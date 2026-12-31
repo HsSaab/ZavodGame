@@ -1,5 +1,5 @@
 #pragma once
-void head(string s, string sub = "") {
+inline void Session::head(string s, string sub) {
   panelBox(30, 26, 1220, 666);
   big(60, 47, s);
   right(1172, 57, sub, gold);
@@ -7,8 +7,8 @@ void head(string s, string sub = "") {
   if (button(1184, 49, 42, "X"))
     closePane();
 }
-bool switcher(int x, int y, int w, string s, int &n, int min, int max,
-              int step = 1) {
+inline bool Session::switcher(int x, int y, int w, string s, int &n, int min, int max,
+              int step) {
   bool hit = false;
   if (button(x, y, 36, "<")) {
     n = n - step < min ? max : n - step;
@@ -21,8 +21,8 @@ bool switcher(int x, int y, int w, string s, int &n, int min, int max,
   center(x + w / 2, y + 5, fit(s, w - 74), cream);
   return hit;
 }
-void manual() {
-  head("СПРАВОЧНИК СМЕНЫ", "ЦЕХ N 7    /    0.3");
+inline void Session::manual() {
+  head("СПРАВОЧНИК СМЕНЫ", "ЦЕХ N 7    /    " + version());
   string docs[][2] = {
       {"Первая партия",
        "Уже работает печь. Закройте газету и запустите часы. Через 4 минуты "
@@ -53,7 +53,7 @@ void manual() {
     wrap(x, y + 30, 550, docs[j][1]);
   }
 }
-void newspaper() {
+inline void Session::newspaper() {
   tint(0, 0, X, Y, ink, 145);
   plate(151, 30, 978, 663, paper, 0x6a4930);
   frame(165, 43, 950, 635, 0x886948);
@@ -118,7 +118,8 @@ void newspaper() {
   label(196, 439, "СВОДКА ДИСПЕТЧЕРА", 0x843d2b);
   wrap(196, 473, 472,
        issue == 0
-           ? "Поставка 60 единиц руды с перевозкой стоит 820 р. Отгружайте "
+           ? "Поставка " + to_string(balance::truckLimit) + " единиц руды с перевозкой стоит " +
+             to_string(Factory::orderPrice(1)) + " р. Отгружайте "
              "готовое железо полными машинами."
            : "Итог минувшего дня: " + money(g.log[issue - 1].net()) +
                  " р. Тариф сети без изменений. Подробности в бухгалтерии.",
@@ -133,7 +134,7 @@ void newspaper() {
     closePane();
   }
 }
-void powerDesk() {
+inline void Session::powerDesk() {
   head("ЭНЕРГОСНАБЖЕНИЕ", money(g.available()) + " р. доступно");
   for (int j = 0; j < 3; j++) {
     int x = 62 + j * 390;
@@ -155,7 +156,7 @@ void powerDesk() {
   right(1200, 317, money(g.today.electric) + " р.", gold);
   label(66, 364, "Обычный тариф / овердрайв", muted);
   right(1200, 364, "1 / 12 р. за кВт-ч");
-  label(66, 411, "Следующие 25 кВт", muted);
+  label(66, 411, "Следующие " + to_string(balance::gridStep) + " кВт", muted);
   right(1200, 411, money(g.powerCost()) + " р.");
   wrap(66, 467, 1050,
        "Если сеть занята, новый цикл ждёт освобождения мощности. Запущенные "
@@ -163,7 +164,7 @@ void powerDesk() {
        "увеличивает нагрузку и тариф.");
   if (g.has(infra_power)) {
     if (button(66, 574, 455,
-               "Подключить 25 кВт / " + money(g.powerCost()) + " р.", true,
+               "Подключить " + to_string(balance::gridStep) + " кВт / " + money(g.powerCost()) + " р.", true,
                48)) {
       if (g.powerSteps < 1000 && g.invest(g.powerCost()))
         g.powerSteps++;
@@ -177,7 +178,7 @@ void powerDesk() {
     tech = infra_power;
   }
 }
-void scienceDesk() {
+inline void Session::scienceDesk() {
   head("НАУЧНЫЙ ОТДЕЛ", "Уровень " + to_string(g.tier) + "    /    " +
                             to_string(g.science()) + "%    /    " +
                             money(g.available()) + " р.");
@@ -303,7 +304,7 @@ void scienceDesk() {
         job.paused ^= 1;
       if (button(x, 598, 264,
                  ask == tech ? "Подтвердить отмену"
-                             : "Отменить +" + money(job.price / 2) + " р.")) {
+                             : "Отменить +" + money(job.price * balance::researchRefundPercent / 100) + " р.")) {
         if (ask == tech) {
           g.cancel(j);
           ask = -1;
@@ -318,7 +319,7 @@ void scienceDesk() {
       if (tech == GO && ask != GO) {
         tip = "После перехода останется " +
               money(g.available() - g.tuition(GO)) +
-              " р. На закупку руды нужно 820 р.";
+              " р. На закупку руды нужно " + to_string(Factory::orderPrice(1)) + " р.";
         ask = GO;
       } else if (tech != GO && studies[tech].excludes >= 0 && ask != tech)
         ask = tech;
@@ -359,7 +360,7 @@ void scienceDesk() {
              cyan);
   }
 }
-void market() {
+inline void Session::market() {
   head("ГРУЗОВЫЕ ВОРОТА", "Счёт   " + money(g.available()) + " р.");
   for (int side = 0; side < 2; side++) {
     label(62, 117 + side * 252, side ? "ОТГРУЗКА" : "ПРИЁМКА", gold);
@@ -372,7 +373,7 @@ void market() {
                           : "Закрыто");
       if (button(58, 146 + side * 252 + j * 41, 280, s, dock == id, 37)) {
         dock = id;
-        qty = 60;
+        qty = balance::truckLimit;
         product = 0;
         ask = -1;
       }
@@ -432,9 +433,9 @@ void market() {
                            : "Готов";
   label(390, 205, status, d.truck ? cyan : muted);
   right(1177, 205,
-        "Груз " + to_string(d.stock) + " / 120    Рейсов " + to_string(d.trips),
+        "Груз " + to_string(d.stock) + " / " + to_string(balance::dockLimit) + "    Рейсов " + to_string(d.trips),
         cream);
-  progress(390, 237, 786, (d.stock + d.qty) / 120., green, 7);
+  progress(390, 237, 786, (d.stock + d.qty) / double(balance::dockLimit), green, 7);
   if (dock < 5) {
     label(390, 262, "Сырьё / закупка за единицу", muted);
     for (int k = 1; k <= 7; k++) {
@@ -452,21 +453,21 @@ void market() {
       }
     }
     if (button(785, 411, 386,
-               d.autoOrder ? "Автозаказ: 60 ед." : "Автозаказ выключен",
+               d.autoOrder ? "Автозаказ: " + to_string(balance::truckLimit) + " ед." : "Автозаказ выключен",
                d.autoOrder))
       d.autoOrder ^= 1;
-    switcher(390, 481, 264, to_string(qty) + " ед.", qty, 1, 60);
+    switcher(390, 481, 264, to_string(qty) + " ед.", qty, 1, balance::truckLimit);
     if (button(661, 481, 511,
                "Заказать за " +
-                   to_string((products[d.raw].price + 2) * qty + 100) + " р.",
+                   to_string(Factory::orderPrice(d.raw, qty)) + " р.",
                true) &&
         !g.order(dock, qty))
       tip = "Проверьте фуру, остаток, место и счёт";
     wrap(390, 547, 750,
          d.autoOrder
-             ? "Заказ уходит, когда свободно 60 мест и хватает денег. Для "
+             ? "Заказ уходит, когда свободно " + to_string(balance::truckLimit) + " мест и хватает денег. Для "
                "смены сырья отключите автозаказ и дождитесь выгрузки."
-             : "Поставки вручную. Стоимость рейса 100 р. плюс 2 р. за единицу.",
+             : "Поставки вручную. Стоимость рейса " + to_string(balance::tripBase) + " р. плюс " + to_string(balance::tripUnit) + " р. за единицу.",
          muted);
   } else {
     vector<int> types{0};
@@ -481,12 +482,12 @@ void market() {
                  product ? products[product].name : "Смешанная партия", id, 0,
                  int(types.size()) - 1))
       product = types[id];
-    switcher(900, 268, 274, "До " + to_string(qty) + " ед.", qty, 1, 60);
+    switcher(900, 268, 274, "До " + to_string(qty) + " ед.", qty, 1, balance::truckLimit);
     int n = g.amount(dock, product, qty);
     auto net = g.saleValue(dock, product, qty);
     label(392, 325,
           "Есть " + to_string(d.count(product)) + "    К продаже " +
-              to_string(n) + "    Рейс " + to_string(n ? 100 + 2 * n : 0) +
+              to_string(n) + "    Рейс " + to_string(Factory::freight(n)) +
               " р.",
           muted);
     right(1174, 325, "Итог " + money(net) + " р.", net > 0 ? green : gold);
@@ -504,9 +505,9 @@ void market() {
     }
     if (g.has(infra_autosale)) {
       label(390, 432, "Автоматическая продажа");
-      if (button(680, 427, 210, d.threshold ? "Выключить" : "Включить / 60",
+      if (button(680, 427, 210, d.threshold ? "Выключить" : "Включить / " + to_string(balance::truckLimit),
                  d.threshold))
-        d.threshold = d.threshold ? 0 : 60;
+        d.threshold = d.threshold ? 0 : balance::truckLimit;
       switcher(894, 427, 280,
                d.threshold ? to_string(d.threshold) + " ед." : "Выкл.",
                d.threshold, 0, 120, 1);
@@ -527,7 +528,7 @@ void market() {
       label(390, 510, "Готовая продукция ещё не поступила", muted);
   }
 }
-void reports() {
+inline void Session::reports() {
   head("БУХГАЛТЕРИЯ", "Касса " + money(g.cash) + " р.");
   string kinds[] = {"Сводка", "Доходы", "Расходы", "Производство"};
   for (int i = 0; i < 4; i++)
@@ -629,7 +630,7 @@ void reports() {
   if (button(1058, 622, 150, "Позже"))
     scroll = std::max(0, scroll - 6);
 }
-void summary() {
+inline void Session::summary() {
   panelBox(255, 66, 770, 570);
   big(301, 99, "ИТОГИ СМЕНЫ");
   right(973, 115, date(g.day), gold);
@@ -654,7 +655,7 @@ void summary() {
     autosave();
   }
 }
-void maps() {
+inline void Session::maps() {
   head("ДИСПЕТЧЕРСКАЯ", "Средние с начала смены");
   int keys[] = {-1, infra_prodmap, infra_logmap, infra_powermap};
   string list[] = {"Обычный вид", "Загрузка станков", "Транспорт", "Энергия"};
@@ -684,7 +685,7 @@ void maps() {
     return;
   }
   vector<int> list2 = g.live;
-  std::stable_sort(list2.begin(), list2.end(), [](int a, int b) {
+  std::stable_sort(list2.begin(), list2.end(), [this](int a, int b) {
     auto lost = [](auto &v) {
       return v.machine() ? v.elapsed - v.active : v.blocked;
     };
@@ -718,9 +719,8 @@ void maps() {
     scroll += 8;
 }
 
-int book = 1;
-void recipeDesk() {
-  head("ТЕХНОЛОГИЧЕСКИЕ КАРТЫ", "26 рецептов    /    цена за единицу");
+inline void Session::recipeDesk() {
+  head("ТЕХНОЛОГИЧЕСКИЕ КАРТЫ", to_string(recipeCount) + " рецептов    /    цена за единицу");
   int page = (book - 1) / 10;
   if (button(60, 113, 80, "<")) {
     page = (page + 2) % 3;
@@ -731,14 +731,14 @@ void recipeDesk() {
     book = page * 10 + 1;
   }
   center(282, 119, "Страница " + to_string(page + 1) + " / 3");
-  for (int k = page * 10 + 1; k <= std::min(26, page * 10 + 10); k++) {
+  for (int k = page * 10 + 1; k <= std::min(recipeCount, page * 10 + 10); k++) {
     int y = 164 + (k - 1) % 10 * 47;
     int a = recipes[k].result;
     if (button(60, y, 445, "", k == book, 42))
       book = k;
     part(86, y + 20, a);
     label(110, y + 11,
-          fit(products[a].name + (k == 26 ? "  /  4 в 1" : ""), 320), cream);
+          fit(products[a].name + (recipes[k].machine == Multi ? "  /  4 в 1" : ""), 320), cream);
     right(488, y + 11, to_string(products[a].price), gold);
   }
   auto &r = recipes[book];

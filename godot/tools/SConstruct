@@ -1,0 +1,81 @@
+# Build only RefCounted and the classes required by godot-cpp itself.
+import os
+import sys
+from pathlib import Path
+
+here = Path(Dir("#").abspath)
+project = here.parent
+build = project.parent / "build" / "probe"
+cpp = build / "cpp"
+sys.path.insert(0, str(cpp))
+from build_profile import generate_trimmed_api
+from binding_generator import _generate_bindings
+
+target = ARGUMENTS.get("target", "linux")
+platforms = {
+    "linux": ("LINUX_ENABLED", "UNIX_ENABLED"),
+    "windows": ("WINDOWS_ENABLED", "NOMINMAX"),
+    "mac-intel": ("MACOS_ENABLED", "UNIX_ENABLED"),
+    "mac-arm": ("MACOS_ENABLED", "UNIX_ENABLED"),
+}
+if target not in platforms:
+    Exit("Choose linux, windows, mac-intel or mac-arm")
+
+api = cpp / "gdextension" / "extension_api.json"
+profile = project / "native" / "profile.json"
+objects = build / target
+generated = objects / "gen"
+if not generated.exists() or profile.stat().st_mtime > generated.stat().st_mtime:
+    _generate_bindings(generate_trimmed_api(api, profile), str(api), False,
+                       "64", "single", str(objects))
+SConsignFile(str(objects / ".sconsign"))
+env = Environment(ENV=os.environ.copy(), tools=["g++", "gnulink"])
+env.Append(CPPPATH=list(map(str, (cpp / "gdextension", cpp / "include", generated / "include"))),
+           CPPDEFINES=["GDEXTENSION", "THREADS_ENABLED", "NDEBUG", *platforms[target]],
+           CXXFLAGS=["-std=c++20", "-Os", "-fvisibility=hidden", "-fno-exceptions"],
+           CXXCOMSTR="CXX $SOURCE", SHCXXCOMSTR="CXX $SOURCE")
+env["ENV"]["ZIG_GLOBAL_CACHE_DIR"] = str(build / "zig-cache")
+env["ENV"]["ZIG_LOCAL_CACHE_DIR"] = str(objects / "cache")
+if target in ("linux", "windows"):
+    # godot-cpp пишет __FILE__ в сообщения об ошибках.
+    env.Append(CXXFLAGS=["-ffile-prefix-map=" + str(project.parent) + "=."])
+if target == "linux":
+    extension = "profit.so"
+    env.Append(CXXFLAGS=["-fPIC"])
+    env.Append(LINKFLAGS=["-static-libstdc++", "-static-libgcc", "-Wl,-z,defs", "-s"])
+elif target == "windows":
+    mingw = build / "mingw/usr/bin"
+    env.PrependENVPath("PATH", str(mingw))
+    env["CXX"] = "x86_64-w64-mingw32-g++-posix"
+    env["SHLINK"] = "$CXX"
+    env["SHCXXFLAGS"] = "$CXXFLAGS"
+    # Автоматическая база PE зависит от полного пути к DLL. Оставляем ASLR.
+    env.Append(LINKFLAGS=["-static", "-s", "-Wl,--no-insert-timestamp",
+                          "-Wl,--image-base,0x180000000", "-Wl,--dynamicbase,--high-entropy-va"])
+    extension = "profit.dll"
+else:
+    zig = build / "buildtools" / "ziglang" / "zig"
+    triple = "x86_64-macos" if target == "mac-intel" else "aarch64-macos"
+    env["CXX"] = '"%s" c++ -target %s' % (zig, triple)
+    env.Append(CXXFLAGS=["-fPIC"])
+# Четыре объединённые единицы трансляции сокращают время сборки
+# библиотеки на небольшом облачном исполнителе.
+files = []
+for root in (cpp, generated):
+    for group in ("classes", "variant"):
+        src = root / "src"
+        sources = [f for f in sorted(src.rglob("*.cpp"))
+                   if (f.parent.name == "variant") == (group == "variant")]
+        unit = objects / (root.name + "_" + group + ".cpp")
+        content = "".join(f'#include "{os.path.relpath(f, objects)}"\n' for f in sources)
+        if not unit.exists() or unit.read_text() != content:
+            unit.write_text(content)
+        files += env.SharedObject(str(unit))
+files += env.SharedObject(str(objects / "profit.os"), str(project / "native" / "profit.cpp"))
+if target.startswith("mac-"):
+    # Проверка компиляции кода, без подмены SDK macOS.
+    Default(files)
+else:
+    env["SHLIBPREFIX"] = ""
+    env["SHLIBSUFFIX"] = Path(extension).suffix
+    Default(env.SharedLibrary(str(project / "bin" / extension), files))

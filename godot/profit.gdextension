@@ -1,0 +1,9 @@
+[configuration]
+entry_symbol = "profit_init"
+compatibility_minimum = "4.5"
+reloadable = false
+
+[libraries]
+linux.x86_64 = "res://bin/profit.so"
+windows.x86_64 = "res://bin/profit.dll"
+macos = "res://bin/profit.dylib"

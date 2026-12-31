@@ -151,5 +151,64 @@ const Recipe recipes[]={{},
 {30,5,200,1,{29,16},{mat_electronics,prod_assembly}},
 {31,4,180,1,{27,28},{mat_advanced,prod_combiner}},
 {32,3,120,1,{31},{mat_parts,prod_lathe}},
-{26,10,200,1,{8,3,12,17},{prod_multi,mat_steel,mat_aluminum,prod_lathe,mat_sheet}}
+{26,10,200,1,{8,3,12,17},{prod_multi,mat_steel,mat_aluminum,prod_lathe,mat_sheet}},
 };
+namespace balance {
+constexpr int start_money = 16000;
+constexpr int start_ore = 60;
+constexpr int start_kw = 50;
+constexpr int start_belts = 50;
+constexpr auto stepUs = 50000;
+constexpr auto daySteps = 14400;
+constexpr auto refundPercent = 70;
+constexpr auto researchRefundPercent = 50;
+constexpr auto gridStep = 25;
+constexpr auto gridBaseCost = 5000;
+constexpr auto gridCostStep = 2500;
+constexpr auto energyDivisor = 6000000;
+constexpr auto furnacePower = 0.9;
+constexpr auto boostTariff = 12;
+constexpr auto boostPower = 2.5;
+constexpr auto efficientBoost = 2.3;
+constexpr auto dualSingle = 1.75;
+constexpr auto dualBoth = 2.2;
+constexpr auto savePower1 = 0.95;
+constexpr auto savePower2 = 0.9;
+constexpr auto savePower3 = 0.85;
+constexpr auto supplyDelay = 15;
+constexpr auto supplyDelay2 = 10;
+constexpr auto supplyDelay4 = 5;
+constexpr auto tripBase = 100;
+constexpr auto tripUnit = 2;
+constexpr auto transferTicks = 10;
+constexpr auto truckLimit = 60;
+constexpr auto dockLimit = 120;
+constexpr auto buffer = 40;
+constexpr auto bufferPlus = 50;
+constexpr auto bufferMax = 60;
+constexpr auto machineCap = 10;
+constexpr auto bonusEvery = 10;
+constexpr auto central = 200;
+constexpr auto decentral = 125;
+constexpr auto science2 = 110;
+constexpr auto science3 = 125;
+constexpr auto science4 = 150;
+constexpr auto labRate = 90;
+constexpr auto powerRate = 90;
+constexpr auto mountRate = 95;
+constexpr auto unifyRate = 85;
+constexpr auto routeRate = 85;
+constexpr auto junctionRate = 90;
+constexpr auto rollers = 10;
+constexpr auto drive = 10;
+constexpr auto speed = 15;
+constexpr auto main = 15;
+constexpr auto cycleBonus = 10;
+constexpr auto boostPct = 150;
+constexpr auto shortTunnel = 6;
+constexpr auto longTunnel = 9;
+}
+constexpr int recipeCount = sizeof(recipes)/sizeof(Recipe)-1;
+constexpr int basePrice[] = {0,5000,7000,8000,15000,12000,12500,17500,20000,30000,36000,100,500,600,800,1200,150,200,0};
+constexpr int kw[] = {0,10,8,8,18,12,10,8,8,12,30};
+const string names[] = {"Выбор","Печь","Пресс","Токарный","Комбинатор","Сборщик","Печь II","Пресс II","Токарный II","Сборщик II","Сборка 4 в 1","Лента","Делитель","Слияние","Фильтр","Буфер","Эстакада","Тоннель","Демонтаж"};
