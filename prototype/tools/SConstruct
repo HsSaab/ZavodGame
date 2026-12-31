@@ -49,7 +49,9 @@ elif target == "windows":
     env["CXX"] = "x86_64-w64-mingw32-g++-posix"
     env["SHLINK"] = "$CXX"
     env["SHCXXFLAGS"] = "$CXXFLAGS"
-    env.Append(LINKFLAGS=["-static", "-s", "-Wl,--no-insert-timestamp"])
+    # Автоматическая база PE зависит от полного пути к DLL. Оставляем ASLR.
+    env.Append(LINKFLAGS=["-static", "-s", "-Wl,--no-insert-timestamp",
+                          "-Wl,--image-base,0x180000000", "-Wl,--dynamicbase,--high-entropy-va"])
     extension = "profit.dll"
 else:
     zig = build / "buildtools" / "ziglang" / "zig"
