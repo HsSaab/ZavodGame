@@ -62,7 +62,7 @@ inline bool valid(const Factory &f) {
         return false;
     for (auto &c : v.ch)
       for (int r : {c.pin, c.last, c.run})
-        if (unsigned(r) > 26)
+        if (unsigned(r) > recipeCount)
           return false;
   }
   return true;

@@ -25,25 +25,25 @@ struct Factory : Data {
         b[cell(i, 5)].kind = Belt;
     b[cell(10, 5)].kind = Furnace;
     docks[0].built = docks[0].on = docks[5].built = docks[5].on = 1;
-    docks[0].stock = 60;
+    docks[0].stock = balance::start_ore;
     today.opening = cash;
     rebuild();
   }
   bool has(int k) const { return k < 0 || known[k]; }
-  int cap() const { return 10 + has(prod_buf1) + has(prod_buf2); }
+  int cap() const { return balance::machineCap + has(prod_buf1) + has(prod_buf2); }
   int bufferCap() const {
-    return has(log_buffermax) ? 60 : has(log_bufferplus) ? 50 : 40;
+    return has(log_buffermax) ? balance::bufferMax : has(log_bufferplus) ? balance::bufferPlus : balance::buffer;
   }
   int dockLimit() const {
     return 1 + has(infra_dock2) + has(infra_dock3) + has(infra_dock4) +
            has(infra_dock5);
   }
   int pauseLen() const {
-    return (has(infra_supply4) ? 5 : has(infra_supply2) ? 10 : 15) * 20;
+    return (has(infra_supply4) ? balance::supplyDelay4 : has(infra_supply2) ? balance::supplyDelay2 : balance::supplyDelay) * 20;
   }
-  int powerCap() const { return 50 + 25 * powerSteps; }
+  int powerCap() const { return balance::start_kw + balance::gridStep * powerSteps; }
   Money powerCost() const {
-    return Money(5000 + 2500 * powerSteps) * (has(infra_powercost) ? 90 : 100);
+    return Money(balance::gridBaseCost + balance::gridCostStep * powerSteps) * (has(infra_powercost) ? balance::powerRate : 100);
   }
   Money available() const { return cash - (closed ? 0 : today.electric); }
   bool invest(Money cost) {
@@ -54,7 +54,7 @@ struct Factory : Data {
     return true;
   }
   int freeBelts() const {
-    int n = 50;
+    int n = balance::start_belts;
     for (int i : live)
       n -= b[i].kind == Belt && !b[i].paid;
     return std::max(0, n);
@@ -62,20 +62,20 @@ struct Factory : Data {
   Money price(int k) const {
     int rate = 100;
     if (k <= Multi)
-      rate = has(infra_unify) ? 85 : has(infra_mount) ? 95 : 100;
+      rate = has(infra_unify) ? balance::unifyRate : has(infra_mount) ? balance::mountRate : 100;
     if ((k == Belt && has(log_standard)) || (k >= Bridge && has(log_crosscost)))
-      rate = 85;
+      rate = balance::routeRate;
     if (k >= Split && k <= Filter && has(log_junction))
-      rate = 90;
+      rate = balance::junctionRate;
     return basePrice[k] * rate;
   }
   int slots() const { return 1 + has(infra_decentral); }
   int science() const {
-    return has(infra_central)     ? 200
-           : has(infra_decentral) ? 125
-           : has(infra_science4)  ? 150
-           : has(infra_science3)  ? 125
-           : has(infra_science2)  ? 110
+    return has(infra_central)     ? balance::central
+           : has(infra_decentral) ? balance::decentral
+           : has(infra_science4)  ? balance::science4
+           : has(infra_science3)  ? balance::science3
+           : has(infra_science2)  ? balance::science2
                                   : 100;
   }
   int duration(int k) const {
@@ -83,7 +83,7 @@ struct Factory : Data {
   }
   Money tuition(int k) const {
     return Money(k == GO ? gates[std::min(tier, 4)][0] : studies[k].price) *
-           (has(infra_labcost) ? 90 : 100);
+           (has(infra_labcost) ? balance::labRate : 100);
   }
   string studyName(int k) const {
     return k == GO ? "Уровень " + to_string(tier + 1) : studies[k].name;
@@ -129,7 +129,7 @@ struct Factory : Data {
     return "Начато: " + studyName(k);
   }
   void cancel(int j) {
-    auto v = jobs[j].price / 2;
+    auto v = jobs[j].price * balance::researchRefundPercent / 100;
     cash += v;
     today.research -= v;
     jobs[j] = {};
@@ -144,7 +144,7 @@ struct Factory : Data {
   // Check the whole multiset of inputs, including a proposed new item.
   int match(const Node &v, int c, int port = -1, int item = 0) const {
     int m = v.per(), pin = v.ch[c].pin;
-    for (int r = 1; r <= 26; r++)
+    for (int r = 1; r <= recipeCount; r++)
       if ((!pin || pin == r) && recipe(r, v)) {
         auto &a = recipes[r];
         unsigned busy = 0;
@@ -196,7 +196,7 @@ struct Factory : Data {
           auto &d = copy.docks[i];
           if (!d.built)
             continue;
-          if (d.raw != q.item || d.stock + d.truck >= 120)
+          if (d.raw != q.item || d.stock + d.truck >= balance::dockLimit)
             continue;
           d.stock++;
           ok = true;
@@ -227,11 +227,11 @@ struct Factory : Data {
            has(k == Press ? prod_pressSpeed : prod_latheSpeed);
     if (k == Assembly || k == Multi)
       n += has(prod_asmSpeed);
-    return (100 + n * 10) * (v.mode == 2 ? 3 : 2) / 2;
+    return (100 + n * balance::cycleBonus) * (v.mode == 2 ? balance::boostPct : 100) / 100;
   }
   int beltPct() const {
-    return 100 + 10 * has(log_rollers) + 10 * has(log_drive) +
-           15 * has(log_speed) + 15 * has(log_main);
+    return 100 + balance::rollers * has(log_rollers) + balance::drive * has(log_drive) +
+           balance::speed * has(log_speed) + balance::main * has(log_main);
   }
   int running(const Node &v) const {
     return int(v.ch[0].run > 0) + int(v.ch[1].run > 0);
@@ -245,16 +245,16 @@ struct Factory : Data {
     if (!count)
       return 0;
     double p = kw[v.kind] * (v.channels() == 1 ? 1.0
-                             : count == 1      ? 1.75
-                                               : 2.20);
+                             : count == 1      ? balance::dualSingle
+                                               : balance::dualBoth);
     if (v.mode == 2)
-      p *= has(prod_overdrive) ? 2.3 : 2.5;
+      p *= has(prod_overdrive) ? balance::efficientBoost : balance::boostPower;
     if (v.base() == Furnace && has(prod_energy))
-      p *= .9;
+      p *= balance::furnacePower;
     return int(std::round(p *
-                          (has(infra_save3)   ? .85
-                           : has(infra_save2) ? .90
-                           : has(infra_save1) ? .95
+                          (has(infra_save3)   ? balance::savePower3
+                           : has(infra_save2) ? balance::savePower2
+                           : has(infra_save1) ? balance::savePower1
                                               : 1.) *
                           1000000));
   }
@@ -272,22 +272,28 @@ struct Factory : Data {
       n += b[i].span == s;
     return n;
   }
+  static int freight(int units) {
+    return units ? balance::tripBase + balance::tripUnit * units : 0;
+  }
+  static int orderPrice(int raw, int count = balance::truckLimit) {
+    return products[raw].price * count + freight(count);
+  }
   int amount(int id, int k, int n) const {
     auto &d = docks[id];
-    return std::max(0, std::min({n, 60, d.count(k)}));
+    return std::max(0, std::min({n, balance::truckLimit, d.count(k)}));
   }
   Money saleValue(int id, int k, int n) const {
     auto &d = docks[id];
     Money sum = 0;
     int q = 0;
-    for (int j = 0; j < d.stock && q < std::min(n, 60); j++)
+    for (int j = 0; j < d.stock && q < std::min(n, balance::truckLimit); j++)
       if (!k || d.cargo[j] == k) {
         sum += products[d.cargo[j]].price;
         q++;
       }
-    return q ? (sum - 100 - q * 2) * 100 : 0;
+    return q ? (sum - freight(q)) * 100 : 0;
   }
-  bool sell(int id, int k = 0, int n = 60, bool manual = false) {
+  bool sell(int id, int k = 0, int n = balance::truckLimit, bool manual = false) {
     auto &d = docks[id];
     n = amount(id, k, n);
     Money net = saleValue(id, k, n);
@@ -302,19 +308,21 @@ struct Factory : Data {
         d.cargo[m++] = d.cargo[i];
     d.stock = m;
     d.truck = n;
-    d.timer = 10;
+    d.timer = balance::transferTicks;
     return true;
   }
   bool order(int id, int n) {
     auto &d = docks[id];
-    Money raw = products[d.raw].price * n * 100, fee = (100 + 2 * n) * 100;
-    if (!d.on || d.wait || d.truck || d.stock + n > 120 || n < 1 || n > 60 ||
-        available() < raw + fee)
+    if (!d.on || d.wait || d.truck || n < 1 || n > balance::truckLimit ||
+        d.stock + n > balance::dockLimit)
+      return false;
+    Money total = Money(orderPrice(d.raw, n)) * 100, fee = Money(freight(n)) * 100;
+    if (available() < total)
       return false;
     d.truck = n;
-    d.timer = 10;
-    cash -= raw + fee;
-    today.raw += raw;
+    d.timer = balance::transferTicks;
+    cash -= total;
+    today.raw += total - fee;
     today.shipping += fee;
     return true;
   }
@@ -325,12 +333,12 @@ struct Factory : Data {
         continue;
       if (d.truck) {
         if (--d.timer == 0) {
-          d.timer = 10;
+          d.timer = balance::transferTicks;
           if (i < 5)
             d.stock++;
           if (--d.truck == 0) {
             if (i >= 5) {
-              Money fee = (100 + 2 * d.qty) * 100;
+              Money fee = Money(freight(d.qty)) * 100;
               cash -= fee;
               today.shipping += fee;
               for (int j = 0; j < d.qty; j++) {
@@ -350,7 +358,7 @@ struct Factory : Data {
         if (d.wait)
           --d.wait;
         if (i < 5 && d.autoOrder)
-          order(i, 60);
+          order(i, balance::truckLimit);
         if (i >= 5 && d.threshold && d.stock >= d.threshold)
           sell(i);
       }
@@ -404,7 +412,7 @@ struct Factory : Data {
           continue;
         }
         int n = recipes[r].count +
-                (r <= 2 && has(mat_yield) && ch.bonus[r - 1] == 9);
+                (r <= 2 && has(mat_yield) && ch.bonus[r - 1] == balance::bonusEvery - 1);
         auto &q = v.q[4 + c];
         if ((q.item && q.item != recipes[r].result) || q.count + n > cap()) {
           ch.state = 3;
@@ -437,7 +445,7 @@ struct Factory : Data {
         q.pop();
       }
       if (r <= 2 && has(mat_yield))
-        ch.bonus[r - 1] = (ch.bonus[r - 1] + 1) % 10;
+        ch.bonus[r - 1] = (ch.bonus[r - 1] + 1) % balance::bonusEvery;
       ch.total = ch.left =
           (recipes[r].duration * 100 + speedPct(v, r) - 1) / speedPct(v, r);
     }
@@ -450,7 +458,7 @@ struct Factory : Data {
         continue;
       if (running(v)) {
         v.active++;
-        energy += Money(watts(v)) * (v.mode == 2 ? 12 : 1);
+        energy += Money(watts(v)) * (v.mode == 2 ? balance::boostTariff : 1);
       }
       for (auto &ch : v.ch)
         if (ch.run && --ch.left == 0) {
@@ -462,7 +470,7 @@ struct Factory : Data {
           ch.state = 2;
         }
     }
-    today.electric = (energy + 3000000) / 6000000;
+    today.electric = (energy + balance::energyDivisor / 2) / balance::energyDivisor;
   }
   void transport();
   void step() {

@@ -16,11 +16,11 @@ inline void prepareWorkshop(Factory &g) {
   for (int j = 0; j < 5; j++) {
     auto &d = g.docks[j];
     d.on = d.built = 1;
-    d.stock = 60;
+    d.stock = balance::start_ore;
     d.raw = array<int, 5>{1, 1, 3, 2, 6}[j];
     auto &o = g.docks[j + 5];
     o.on = o.built = 1;
-    o.threshold = 60;
+    o.threshold = balance::truckLimit;
   }
   g.b.assign(L, Node{});
   auto put = [&g](int x, int y, int k, int d = 0) {
@@ -54,7 +54,7 @@ inline void prepareWorkshop(Factory &g) {
   put(9, 1, Buffer);
   put(19, 3, Buffer);
   g.rebuild();
-  int free = 50;
+  int free = balance::start_belts;
   for (int i : g.live)
     if (g.b[i].kind == Belt && --free < 0)
       g.b[i].paid = g.price(Belt);

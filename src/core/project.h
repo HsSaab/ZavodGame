@@ -43,7 +43,7 @@ struct Project {
     draft.today.capital += cost;
   }
   void reprice() {
-    int free = 50;
+    int free = balance::start_belts;
     vector<int> placed;
     for (int i : draft.live)
       if (draft.b[i].kind == Belt) {
@@ -94,7 +94,7 @@ struct Project {
       }
     for (int j : list) {
       auto &z = draft.b[j];
-      charge(-z.paid * (z.origin ? 7 : 10) / 10);
+      charge(-z.paid * (z.origin ? balance::refundPercent : 100) / 100);
       z = Node{};
     }
     draft.rebuild();
@@ -116,7 +116,7 @@ struct Project {
         return "Выберите конец по прямой";
       dir = i / W == end / W ? (i < end ? 0 : 2) : (i < end ? 1 : 3);
       int len = std::abs(i % W - end % W) + std::abs(i / W - end / W);
-      if (len < 2 || (kind == Tunnel && len > (draft.has(log_long) ? 9 : 6)))
+      if (len < 2 || (kind == Tunnel && len > (draft.has(log_long) ? balance::longTunnel : balance::shortTunnel)))
         return "Недопустимая длина";
       vector<int> path{i};
       for (int a = nextCell(i, dir); a != end; a = nextCell(a, dir)) {

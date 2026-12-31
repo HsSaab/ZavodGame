@@ -479,7 +479,7 @@ void bay(int j, const Dock &v, bool hover) {
       for (int p = 0; p < std::min(6, (v.stock + 9) / 10); p++)
         part(x + 27 + p % 3 * 19, y + 29 + p / 3 * 15,
              j >= 5 ? v.cargo[std::min(p, v.stock - 1)] : v.raw);
-    progress(x + 9, y + 58, 74, v.stock / 120., j < 5 ? green : gold);
+    progress(x + 9, y + 58, 74, v.stock / double(balance::dockLimit), j < 5 ? green : gold);
   } else {
     for (int r = 10; r < 55; r += 6)
       box(x + 11, y + r, 70, 4, v.built ? 0x776a57 : 0x5c5548);

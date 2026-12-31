@@ -18,7 +18,7 @@ inline void Factory::transport() {
       if (src < N && src % W == W - 1 && dir == 0 && k > 7) {
         for (int j = 5; j < 10; j++) {
           auto &d = docks[j];
-          if (d.on && d.stock + d.qty < 120 && src / W >= rows[j - 5] &&
+          if (d.on && d.stock + d.qty < balance::dockLimit && src / W >= rows[j - 5] &&
               src / W <= rows[j - 5] + 1)
             return {L + j, 0, from, k, dir};
         }

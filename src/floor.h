@@ -185,7 +185,7 @@ inline void Session::inspect() {
           ch.run ? green : gold);
     right(a + 390, 219, num(f.watts(v) / 1e6) + " кВт");
     vector<int> all{0};
-    for (int k = 1; k <= 26; k++)
+    for (int k = 1; k <= recipeCount; k++)
       if (f.recipe(k, v))
         all.push_back(k);
     int n = std::find(all.begin(), all.end(), ch.pin) - all.begin();
@@ -420,7 +420,7 @@ inline void Session::openDesk(int p) {
     issue = g.day;
   if (p == Shop) {
     dock = 5;
-    qty = 60;
+    qty = balance::truckLimit;
     product = 0;
   }
 }
@@ -564,7 +564,7 @@ inline void Session::hud() {
     center(x + w / 2 - 4, 655, names[k], avail ? cream : muted);
     center(x + w / 2 - 4, 680,
            !avail        ? "НИИ   /   " + to_string(studies[need[k]].tier)
-           : k == Remove ? "Возврат 70%"
+           : k == Remove ? "Возврат " + to_string(balance::refundPercent) + "%"
            : k == Belt && f.freeBelts()
                ? to_string(f.freeBelts()) + " бесплатно"
                : money(f.price(k)) + " р.",

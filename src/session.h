@@ -11,7 +11,7 @@ struct Session {
   Factory &view() { return plan.open ? plan.draft : g; }
   int mx = -1, my = -1, click = 0, tool = 0, dir = 0, sel = -1, lastCell = -1, anchor = -1,
       category = 0, panel = 0, layer = 0;
-  int dock = 0, raw = 1, qty = 60, product = 0, issue = 0, branch = 0, tech = 0,
+  int dock = 0, raw = 1, qty = balance::truckLimit, product = 0, issue = 0, branch = 0, tech = 0,
       ask = -1, chan = 0, port = -1;
   int report = 0, metric = 0, period = 0, scroll = 0, prodFilter = 0;
   bool held = false, drag = false, grouping = false;
@@ -168,7 +168,7 @@ struct Session {
     scroll = offset = report = metric = period = prodFilter = 0;
     raw = book = 1;
     product = dock = 0;
-    qty = 60;
+    qty = balance::truckLimit;
   }
 
   // Порядок событий общий для окна и автоматических сценариев.
@@ -197,8 +197,8 @@ struct Session {
     int count = 0;
     if (canAdvance()) {
       pendingUs += elapsed * speed;
-      while (pendingUs >= 50000 && canAdvance()) {
-        pendingUs -= 50000;
+      while (pendingUs >= balance::stepUs && canAdvance()) {
+        pendingUs -= balance::stepUs;
         advance();
         ++count;
       }

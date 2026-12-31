@@ -30,7 +30,7 @@ struct Recipe {
   vector<int> inputs, tech;
 };
 #include "../content.h"
-constexpr int W = 24, H = 12, N = W * H, L = 3 * N, DAY = 14400, GO = TechCount;
+constexpr int W = 24, H = 12, N = W * H, L = 3 * N, DAY = balance::daySteps, GO = TechCount;
 constexpr int dx[] = {1, 0, -1, 0}, dy[] = {0, 1, 0, -1},
               rows[] = {5, 3, 7, 1, 9};
 inline int cell(int x, int y) {
@@ -58,14 +58,6 @@ enum Kind {
   Tunnel,
   Remove
 };
-const string names[] = {"Выбор",       "Печь",       "Пресс",        "Токарный",
-                        "Комбинатор",  "Сборщик",    "Печь II",      "Пресс II",
-                        "Токарный II", "Сборщик II", "Сборка 4 в 1", "Лента",
-                        "Делитель",    "Слияние",    "Фильтр",       "Буфер",
-                        "Эстакада",    "Тоннель",    "Демонтаж"};
-constexpr int basePrice[] = {0,     5000,  7000,  8000,  15000, 12000, 12500,
-                             17500, 20000, 30000, 36000, 100,   500,   600,
-                             800,   1200,  150,   200,   0};
 constexpr int need[] = {-1,
                         -1,
                         prod_press,
@@ -87,7 +79,6 @@ constexpr int need[] = {-1,
                         -1};
 constexpr int rawTech[] = {-1,      -1,        mat_copper,   mat_coal,
                            mat_tin, mat_glass, mat_aluminum, mat_nickel};
-constexpr int kw[] = {0, 10, 8, 8, 18, 12, 10, 8, 8, 12, 30};
 constexpr int px[] = {1, 1, 1, 0, 0, 0, 0, 1}, py[] = {0, 1, 1, 1, 1, 0, 0, 0};
 inline string pad(int n) { return (n < 10 ? "0" : "") + to_string(n); }
 inline string date(int d) {
@@ -197,7 +188,7 @@ struct Data {
   int day = 0, tick = 0, closed = 0, tier = 1, powerSteps = 0,
       known[TechCount] = {}, paused = 0, prevSpeed = 1, issue = 1;
   double camX = 640, camY = 360, zoom = 1;
-  Money cash = 1600000, energy = 0;
+  Money cash = Money(balance::start_money) * 100, energy = 0;
   Task jobs[2];
   Dock docks[10];
   Report today;
