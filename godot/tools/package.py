@@ -25,10 +25,26 @@ def mac_files():
         raise ValueError("Версия .app")
     exe = bundle + "/Contents/MacOS/" + info["CFBundleExecutable"]
     dylib = next(p for p in files if p.endswith("/profit.dylib"))
+    if not files.get(bundle + "/Contents/_CodeSignature/CodeResources"):
+        raise ValueError("Отсутствует подпись приложения")
     for name in (exe, dylib):
         header = struct.unpack_from(">12I", files[name])
         if header[:2] != (0xcafebabe, 2) or set(header[2::5]) != {0x0100000C, 0x01000007}:
             raise ValueError("Неполный Universal 2 " + name)
+        for idx in (4, 9):
+            offset, length = header[idx:idx+2]
+            part = memoryview(files[name])[offset:offset+length]
+            count = struct.unpack_from("<I", part, 16)[0]
+            cmd = 32
+            for _ in range(count):
+                kind, size = struct.unpack_from("<2I", part, cmd)
+                if kind == 0x1d:  # LC_CODE_SIGNATURE
+                    pos, n = struct.unpack_from("<2I", part, cmd + 8)
+                    if n > 12 and pos + n <= length and part[pos:pos+4] == b"\xfa\xde\x0c\xc0":
+                        break
+                cmd += size
+            else:
+                raise ValueError("Нет блока подписи Mach-O " + name)
     if not any(n.endswith(".pck") for n in files):
         raise ValueError("Нет ресурсов игры")
     return files, {exe, dylib}
