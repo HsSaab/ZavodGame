@@ -1,28 +1,22 @@
-# Dirty Profit 0.3.1 — 60 слитков и новый движок
+# Dirty Profit 0.3.1 — переход на Godot
 
-**[Дневник разработки](https://github.com/HsSaab/ZavodGame/blob/v0.3.1/README.md) · [English devlog](https://github.com/HsSaab/ZavodGame/blob/v0.3.1/README.en.md)**
+20 декабря 1991 года. У вас одна печь, запас руды и 16 000 ₽. Проложите конвейеры, отправьте первую партию железа и решите, какие станки купить на выручку. По мере роста цеха придётся расширять энергосеть, налаживать поставки и выбирать направление исследований.
 
-20 декабря 1991 года. На складе 60 единиц руды, в цехе одна печь, на счёте 16 000 ₽. Отправить первую партию железа покупателю или занять часть линии токарным станком и начать выпускать крепёж?
+**В 0.3.1** мы перенесли игру на Godot 4. Добавили сборки для Linux и macOS, исправили смещение поля при увеличении и усилили проверку файлов сохранений. Все 26 рецептов и 86 исследований сохранились. [Как продолжить смену из 0.3](https://github.com/HsSaab/ZavodGame/blob/v0.3.1/README.md#сохранения-и-совместимость)
 
-![Восемь секунд работы развитого цеха в Dirty Profit 0.3.1](https://raw.githubusercontent.com/HsSaab/ZavodGame/v0.3.1/preview/0.3.1/workshop.gif)
-
-В **0.3.1** мы перенесли игру на **Godot 4** и добавили сборки для Linux и macOS. Сохранены цены, длительность смены, 26 рецептов и 86 исследований. Исправили смещение изображения при увеличении и усилили проверку файлов сохранений. Интерфейс игры на русском языке.
-
-**Продолжить смену из 0.3** можно в прежнем формате DP03. Закройте обе игры, сделайте резервную копию и перенесите свои файлы `.sav` из старой папки `saves03` в [папку новой версии](https://github.com/HsSaab/ZavodGame/blob/v0.3.1/README.md#сохранения-и-совместимость). Игра откроется на паузе. Нажмите пробел, чтобы продолжить.
+![Производственная линия в Dirty Profit 0.3.1](https://raw.githubusercontent.com/HsSaab/ZavodGame/v0.3.1/preview/0.3.1/workshop.gif)
 
 ## English
 
-On 20 December 1991, your workshop has one furnace, 60 units of ore and ₽16,000. Ship the first batch of iron for cash or make room for a lathe and start turning out fasteners?
+It’s 20 December 1991. You have one furnace, a stockpile of ore, and ₽16,000. Lay conveyor belts, ship your first batch of iron, and decide which machines to buy with the proceeds. As the factory grows, expand the power grid, keep your lines supplied, and choose what to research.
 
-**Dirty Profit 0.3.1** moves the factory to **Godot 4** and brings it to Linux and macOS alongside Windows. Prices, shift length, all 26 recipes and all 86 research projects are unchanged. We fixed a camera alignment issue at fractional zoom and improved save validation. The in-game interface is in Russian.
+**In 0.3.1**, we moved the game to Godot 4. We added Linux and macOS builds, fixed the factory floor drifting at fractional zoom, and added checks for damaged save files. All 26 recipes and 86 research projects are still available. [How to bring over a 0.3 save](https://github.com/HsSaab/ZavodGame/blob/v0.3.1/README.en.md#bringing-your-factory-over-from-03)
 
-Version 0.3 saves still work. Back up your `.sav` files and [copy them to the new save folder](https://github.com/HsSaab/ZavodGame/blob/v0.3.1/README.en.md#bringing-your-factory-over-from-03). Press Space to resume.
+## Скачать · Download
 
-## Скачать и запустить · Download and play
+Распакуйте ZIP целиком. Требуется OpenGL 3.3. Интерфейс игры на русском языке.
 
-Распакуйте ZIP своей платформы целиком. Устанавливать Godot не нужно. Нужен OpenGL 3.3.
-
-Extract the entire ZIP for your platform. Godot is included. Requires OpenGL 3.3.
+Extract the entire ZIP. Requires OpenGL 3.3. The in-game interface is in Russian.
 
 | Система · System | Запуск · Launch |
 |---|---|
@@ -34,4 +28,4 @@ Extract the entire ZIP for your platform. Godot is included. Requires OpenGL 3.3
 
 The Mac app is ad hoc signed, without a Developer ID or notarization. Gatekeeper may block it.
 
-[SHA-256](https://github.com/HsSaab/ZavodGame/releases/download/v0.3.1/SHA256SUMS.txt) · [Журнал изменений / Change log](https://github.com/HsSaab/ZavodGame/blob/v0.3.1/docs/DEVLOG-0.3.1.md) · [Проверки / Tests](https://github.com/HsSaab/ZavodGame/blob/v0.3.1/docs/TESTS-0.3.1.md)
+[SHA-256](https://github.com/HsSaab/ZavodGame/releases/download/v0.3.1/SHA256SUMS.txt) · [Журнал изменений / Change log](https://github.com/HsSaab/ZavodGame/blob/v0.3.1/docs/DEVLOG-0.3.1.md)
