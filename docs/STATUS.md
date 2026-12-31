@@ -1,6 +1,8 @@
 # Статус Dirty Profit 0.3.1
 
-**Тестовая версия для ревью.** [Проверка PR № 1](https://github.com/HsSaab/ZavodGame/actions/runs/52987992458) на коммите `da15b89` прошла. Проверены самостоятельное ядро, Linux, Windows, macOS Intel и Apple Silicon. Шаг подготовки комплекта по тегу пропущен по условию. Тег 0.3.1 не создавался, слияния в main и публичного выпуска не было. [Пакеты и ограничения](RELEASE-0.3.1.md).
+[**Dirty Profit 0.3.1**](https://github.com/HsSaab/ZavodGame/releases/tag/v0.3.1) доступна для Windows x64, Linux x64 и macOS Universal 2. [Дневник разработки](../README.md) · [English](../README.en.md) · [Запуск и ограничения](RELEASE-0.3.1.md).
+
+[Полный прогон игрового кода](https://github.com/HsSaab/ZavodGame/actions/runs/52987992458) включает независимое ядро, Linux, Windows, macOS Intel и Apple Silicon. Для выпуска по тегу проверяется каждый публикуемый пакет. [Workflow выпуска](../.github/workflows/godot.yml).
 
 ## Перенесённая функциональность
 
