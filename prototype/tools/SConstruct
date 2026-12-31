@@ -36,6 +36,9 @@ env.Append(CPPPATH=list(map(str, (cpp / "gdextension", cpp / "include", generate
            CXXCOMSTR="CXX $SOURCE", SHCXXCOMSTR="CXX $SOURCE")
 env["ENV"]["ZIG_GLOBAL_CACHE_DIR"] = str(build / "zig-cache")
 env["ENV"]["ZIG_LOCAL_CACHE_DIR"] = str(objects / "cache")
+if target in ("linux", "windows"):
+    # godot-cpp пишет __FILE__ в сообщения об ошибках.
+    env.Append(CXXFLAGS=["-ffile-prefix-map=" + str(project.parent) + "=."])
 if target == "linux":
     extension = "profit.so"
     env.Append(CXXFLAGS=["-fPIC"])
