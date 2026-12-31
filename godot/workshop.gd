@@ -64,8 +64,7 @@ func present():
 				$Factory.texture = field_texture
 			else:
 				field_texture.update(frame)
-		$Factory.scale = Vector2.ONE * view.z
-		$Factory.position = CENTER - Vector2(view.x, view.y) * view.z
+		$Factory.material.set_shader_parameter("camera_view", view)
 	$Panels.show_batch(core.interface_batch(), state.scale)
 	dirty = false
 

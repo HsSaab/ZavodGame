@@ -18,5 +18,5 @@ func _draw():
 		if glyph < 0:
 			draw_rect(dest, color)
 		else:
-			var source := Rect2(glyph % 16 * 18, glyph / 16 * 20, 18, 20)
+			var source := Rect2(glyph % 16 * 18, glyph / 16 * 20, dest.size.x * 20.0 / dest.size.y, 20)
 			draw_texture_rect_region(FONT, dest, source, color)

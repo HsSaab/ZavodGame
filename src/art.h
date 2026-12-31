@@ -12,7 +12,7 @@ inline Color pixels[X * Y];
 struct DrawBatch {
   vector<int32_t> data;
   bool record = true;
-  int scale = 1;
+  int scale = 1, textWidth = 0;
   void add(int x, int y, int w, int h, Color c, int alpha, int glyphId = -1) {
     if (record)
       data.insert(data.end(), {x, y, w, h, int(c), alpha, glyphId});
@@ -69,8 +69,10 @@ int label(int x, int y, string s, Color c = cream, bool draw = true) {
     auto p = glyph[k < 194 ? k : 63];
     if (draw && batch) {
       int scale = batch->scale;
-      if (k != 32)
-        batch->add(a + (x-a)*scale, y, 18*scale, 20*scale, c, 255, k < 194 ? k : 63);
+      // big() в 0.3 масштабирует область шириной width(s), включая последний глиф.
+      int visible = batch->textWidth ? std::min(18, batch->textWidth - (x - a)) : 18;
+      if (k != 32 && visible > 0)
+        batch->add(a + (x-a)*scale, y, visible*scale, 20*scale, c, 255, k < 194 ? k : 63);
     } else if (draw)
       for (int j = 0; j < 360; j++) {
         int u = x + j % 18, v = y + j / 18;
@@ -161,8 +163,10 @@ void big(int x, int y, string s, Color c = cream, int scale = 2) {
     return;
   if (batch) {
     batch->scale = scale;
+    batch->textWidth = w;
     label(x, y, s, c);
     batch->scale = 1;
+    batch->textWidth = 0;
     return;
   }
   label(x, y, s, c);

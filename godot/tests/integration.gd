@@ -120,6 +120,16 @@ func run(scene, capture: String, directory: String) -> int:
 	await shot("paper")
 	click(640,626)
 	await shot("start")
+	var before := game.core.checkpoint() as Dictionary
+	game.cursor = Vector2(740, 410)
+	game.camera(Vector2.ZERO, 1)
+	var camera: Vector3 = game.state.camera
+	check(is_equal_approx(camera.z, 1.15), "Масштаб колеса")
+	check(is_equal_approx(camera.x + 100.0/camera.z, 740.0), "Клетка под курсором")
+	game.camera(Vector2(50, -20))
+	check(game.state.camera.x > camera.x and game.state.camera.y < camera.y, "Сдвиг камеры")
+	key(KEY_HOME)
+	check(game.state.camera == Vector3(640, 360, 1) and before == game.core.checkpoint(), "Сброс камеры")
 	key(KEY_SPACE)
 	check(game.core.advance_us(100000) == 0,"Пауза")
 	key(KEY_SPACE)
