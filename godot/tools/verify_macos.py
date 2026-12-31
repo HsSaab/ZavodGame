@@ -28,7 +28,22 @@ def verify():
             if header[:2] != (0xcafebabe, 2) or set(header[2::5]) != set(TARGETS.values()):
                 raise ValueError(f"В {binary} нет обеих архитектур")
             print(f"{binary}: x86_64 + arm64 OK")
-    print("Только компиляция и заголовки. Линковка и запуск .app не проверялись.")
+    # FAT_MAGIC с двумя срезами, выровненными на страницы 16 КиБ.
+    header = bytearray(struct.pack(">II", 0xcafebabe, len(TARGETS)))
+    data = bytearray(1 << 14)
+    for name, arch in TARGETS.items():
+        binary = (BUILD / name / "profit.dylib").read_bytes()
+        magic, cpu, subtype, kind = struct.unpack_from("<4I", binary)
+        if (magic, cpu, kind) != (0xfeedfacf, arch, 6) or b"_profit_init\0" not in binary:
+            raise ValueError(f"Ошибка линковки {name}")
+        header.extend(struct.pack(">5I", arch, subtype, len(data), len(binary), 14))
+        data.extend(binary)
+        data.extend(bytes(-len(data) % (1 << 14)))
+    data[:len(header)] = header
+    target = BUILD.parents[1] / "godot/bin/profit.dylib"
+    target.write_bytes(data)
+    target.chmod(0o755)
+    print(f"{target} x86_64 + arm64, _profit_init OK")
 
 
 if __name__ == "__main__":

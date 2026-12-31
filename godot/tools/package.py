@@ -4,6 +4,8 @@ from pathlib import Path
 from subprocess import check_output
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 import sys
+import struct
+import plistlib
 
 ROOT = Path(__file__).resolve().parents[2]
 BUILD = ROOT / "build/probe"
@@ -13,19 +15,45 @@ TARGETS = {"Linux": ("DirtyProfit.x86_64", "profit.so"),
            "Windows": ("DirtyProfit.exe", "profit.dll")}
 
 
+def mac_files():
+    with ZipFile(BUILD / "macOS/DirtyProfit.zip") as app:
+        files = {f.filename: app.read(f) for f in app.infolist() if not f.is_dir()}
+    plist = next(p for p in files if p.endswith(".app/Contents/Info.plist"))
+    bundle = plist.split("/Contents/")[0]
+    info = plistlib.loads(files[plist])
+    if info["CFBundleShortVersionString"] != VERSION:
+        raise ValueError("Версия .app")
+    exe = bundle + "/Contents/MacOS/" + info["CFBundleExecutable"]
+    dylib = next(p for p in files if p.endswith("/profit.dylib"))
+    for name in (exe, dylib):
+        header = struct.unpack_from(">12I", files[name])
+        if header[:2] != (0xcafebabe, 2) or set(header[2::5]) != {0x0100000C, 0x01000007}:
+            raise ValueError("Неполный Universal 2 " + name)
+    if not any(n.endswith(".pck") for n in files):
+        raise ValueError("Нет ресурсов игры")
+    return files, {exe, dylib}
+
+
 def pack(system, commit):
-    exe, lib = TARGETS[system]
-    folder = BUILD / (system.lower() + "-x64")
-    if (folder / lib).read_bytes() != (ROOT / "godot/bin" / lib).read_bytes():
-        raise ValueError(f"Версия {lib} не совпадает с экспортом")
-    name = f"DirtyProfit-{VERSION}-{system}-x64"
-    start = ("Запустите DirtyProfit.exe." if system == "Windows" else
-             "Откройте терминал в распакованной папке и выполните ./DirtyProfit.x86_64\n"
-             "Если система не сохранила права, сначала выполните chmod +x DirtyProfit.x86_64\n"
-             "Сборка рассчитана на Linux x86_64 с glibc 2.38 или новее.")
-    readme = (f"DIRTY PROFIT  /  {VERSION}  /  {system} x64   {commit}\n{start}\n\n"
+    if system == "macOS":
+        files, programs = mac_files()
+        name = f"DirtyProfit-{VERSION}-macOS-Universal2"
+        start = ("Откройте приложение .app на Mac. Это тестовая сборка без сертификата "
+                 "Developer ID и нотарификации. Gatekeeper может запретить запуск.")
+    else:
+        exe, lib = TARGETS[system]
+        folder = BUILD / (system.lower() + "-x64")
+        if (folder / lib).read_bytes() != (ROOT / "godot/bin" / lib).read_bytes():
+            raise ValueError(f"Версия {lib} не совпадает с экспортом")
+        name = f"DirtyProfit-{VERSION}-{system}-x64"
+        start = ("Запустите DirtyProfit.exe." if system == "Windows" else
+                 "Откройте терминал в распакованной папке и выполните ./DirtyProfit.x86_64\n"
+                 "Если система не сохранила права, сначала выполните chmod +x DirtyProfit.x86_64\n"
+                 "Сборка рассчитана на Linux x86_64 с glibc 2.38 или новее.")
+        files = {f: (folder / f).read_bytes() for f in (exe, lib, "DirtyProfit.pck")}
+        programs = {exe}
+    readme = (f"DIRTY PROFIT  /  {VERSION}  /  {name}   {commit}\n{start}\n\n"
               + (ROOT / "godot/tools/START.txt").read_text(encoding="utf-8"))
-    files = {f: (folder / f).read_bytes() for f in (exe, lib, "DirtyProfit.pck")}
     files.update({"START.txt": readme.encode("utf-8-sig"),
                   "FONT-LICENSE.txt": (ROOT / "FONT-LICENSE.txt").read_bytes(),
                   "GODOT-NOTICES.txt": (BUILD / "GODOT-NOTICES.txt").read_bytes(),
@@ -37,7 +65,7 @@ def pack(system, commit):
         for f, data in files.items():
             entry = ZipInfo(name + "/" + f)
             entry.create_system = 3
-            entry.external_attr = (0o100755 if f == exe else 0o100644) << 16
+            entry.external_attr = (0o100755 if f in programs else 0o100644) << 16
             z.writestr(entry, data, compress_type=ZIP_DEFLATED, compresslevel=5)
     with ZipFile(archive) as z:
         for f, data in files.items():
