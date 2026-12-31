@@ -7,7 +7,7 @@ targets=("$@")
 if (( ! ${#targets[@]} )); then targets=(Linux Windows); fi
 prototype/tools/build.sh linux
 if [[ " ${targets[*]} " == *" Windows "* ]]; then prototype/tools/build.sh windows; fi
-godot --headless --path prototype --import
+prototype/tools/import.sh
 godot --headless --path prototype -- --test
 godot --headless --path prototype --script "$PWD/prototype/tools/licenses.gd"
 for platform in "${targets[@]}"; do
