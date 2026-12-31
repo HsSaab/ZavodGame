@@ -1,0 +1,18 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://workshop.gd" id="1_ui"]
+[ext_resource type="Script" path="res://panels.gd" id="2_panels"]
+[ext_resource type="Texture2D" path="res://art/yard.png" id="3_yard"]
+
+[node name="Workshop" type="Node2D" unique_id=2105885946]
+script = ExtResource("1_ui")
+
+[node name="Yard" type="Sprite2D" parent="." unique_id=2105885947]
+texture = ExtResource("3_yard")
+centered = false
+
+[node name="Factory" type="Sprite2D" parent="." unique_id=2105885948]
+centered = false
+
+[node name="Panels" type="Node2D" parent="." unique_id=2105885949]
+script = ExtResource("2_panels")

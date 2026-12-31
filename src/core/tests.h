@@ -12,14 +12,7 @@ void ticks(Factory &f, int n) {
   while (n-- > 0)
     f.step();
 }
-void ready(Factory &f) {
-  f.tier = 5;
-  f.powerSteps = 3;
-  f.cash = f.today.opening = 20000000;
-  for (int k = 0; k < GO; k++)
-    if (studies[k].excludes < 0 && k != mat_parts && k != mat_electronics)
-      f.known[k] = 1;
-}
+#include "scenario.h"
 void logicTests() {
   check(GO == 86 && DAY == 20 * 720 && date(12) == "01.01.1992",
         "catalog and calendar");

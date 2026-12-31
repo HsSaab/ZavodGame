@@ -5,7 +5,25 @@
 #include <cstdint>
 using Color = uint32_t;
 constexpr int X = 1280, Y = 720;
-Color pixels[X * Y];
+// Рабочая поверхность процедурных спрайтов. Используется в потоке отрисовки.
+inline Color pixels[X * Y];
+// Интерфейс Godot получает один пакет прямоугольников и глифов за кадр.
+// Без приёмника тот же набор примитивов рисуется программно для сверки SDL.
+struct DrawBatch {
+  vector<int32_t> data;
+  bool record = true;
+  int scale = 1;
+  void add(int x, int y, int w, int h, Color c, int alpha, int glyphId = -1) {
+    if (record)
+      data.insert(data.end(), {x, y, w, h, int(c), alpha, glyphId});
+  }
+};
+inline thread_local DrawBatch *batch = nullptr;
+struct DrawScope {
+  DrawBatch *prior = batch;
+  explicit DrawScope(DrawBatch &next) { batch = &next; }
+  ~DrawScope() { batch = prior; }
+};
 constexpr Color ink = 0x291e1a, cream = 0xffebbd, gold = 0xffbd54,
                 green = 0xb9db80, cyan = 0x96dddc;
 Color mix(Color a, Color b, int f) {
@@ -17,11 +35,15 @@ Color mix(Color a, Color b, int f) {
 void box(int x, int y, int w, int h, Color c) {
   if (w <= 0 || h <= 0)
     return;
+  if (batch)
+    return batch->add(x,y,w,h,c,255);
   for (int j = std::max(y, 0); j < std::min(y + h, Y); j++)
     std::fill(pixels + j * X + std::clamp(x, 0, X),
               pixels + j * X + std::clamp(x + w, 0, X), c);
 }
 void line(int x, int y, int u, int v, Color c, int w = 1) {
+  if (x == u || y == v)
+    return box(std::min(x,u), std::min(y,v), abs(x-u)+w, abs(y-v)+w, c);
   int n = std::max({1, abs(x - u), abs(y - v)});
   for (int i = 0; i <= n; i++)
     box(x + (u - x) * i / n, y + (v - y) * i / n, w, w, c);
@@ -45,7 +67,11 @@ int label(int x, int y, string s, Color c = cream, bool draw = true) {
       k = k == 215 ? 'x' : k == 1025 ? 192 : k == 1105 ? 193 : k - 1040 + 128;
     }
     auto p = glyph[k < 194 ? k : 63];
-    if (draw)
+    if (draw && batch) {
+      int scale = batch->scale;
+      if (k != 32)
+        batch->add(a + (x-a)*scale, y, 18*scale, 20*scale, c, 255, k < 194 ? k : 63);
+    } else if (draw)
       for (int j = 0; j < 360; j++) {
         int u = x + j % 18, v = y + j / 18;
         if (p[j + 1] && u >= 0 && u < X && v >= 0 && v < Y) {
@@ -75,6 +101,8 @@ void arrow(int x, int y, int d, Color c) {
 constexpr Color paper = 0xe6d4af, muted = 0xb9a78d, orange = 0xf49b44,
                 red = 0xff876a, coal = 0x26231f;
 void tint(int x, int y, int w, int h, Color c, int a) {
+  if (batch)
+    return batch->add(x,y,w,h,c,a);
   for (int j = std::max(0, y); j < std::min(Y, y + h); j++)
     for (int i = std::max(0, x); i < std::min(X, x + w); i++)
       pixels[j * X + i] = mix(pixels[j * X + i], c, a);
@@ -131,6 +159,12 @@ void big(int x, int y, string s, Color c = cream, int scale = 2) {
   int w = width(s);
   if (x < 0 || x + w * scale >= X || y < 0 || y + 20 * scale >= Y)
     return;
+  if (batch) {
+    batch->scale = scale;
+    label(x, y, s, c);
+    batch->scale = 1;
+    return;
+  }
   label(x, y, s, c);
   for (int j = 19; j >= 0; j--)
     for (int i = w - 1; i >= 0; i--)
