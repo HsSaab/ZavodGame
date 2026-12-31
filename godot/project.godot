@@ -1,0 +1,25 @@
+; Dirty Profit. Основной проект.
+config_version=5
+
+[application]
+config/name="Dirty Profit"
+config/version="0.3.1"
+run/main_scene="res://workshop.tscn"
+config/features=PackedStringArray("4.5", "GL Compatibility")
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.141176, 0.12549, 0.113725, 1)
+config/icon="res://art/fire_06.png"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="viewport"
+window/stretch/aspect="keep"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0
+2d/snap/snap_2d_transforms_to_pixel=true
+environment/defaults/default_clear_color=Color(0.141176, 0.12549, 0.113725, 1)
+textures/vram_compression/import_etc2_astc=true

@@ -146,7 +146,7 @@
     "wire": {
       "name": "Медная проволока",
       "tier": 2,
-      "machine": "Токарный станок",
+      "machine": "Токарный",
       "seconds": 4,
       "price": 24,
       "inputs": [
@@ -161,7 +161,7 @@
     "fix": {
       "name": "Крепёж",
       "tier": 1,
-      "machine": "Токарный станок",
+      "machine": "Токарный",
       "seconds": 4,
       "price": 44,
       "inputs": [
@@ -252,7 +252,7 @@
     "part": {
       "name": "Стальная деталь",
       "tier": 3,
-      "machine": "Токарный станок",
+      "machine": "Токарный",
       "seconds": 4,
       "price": 150,
       "inputs": [
@@ -267,7 +267,7 @@
     "bush": {
       "name": "Бронзовая втулка",
       "tier": 3,
-      "machine": "Токарный станок",
+      "machine": "Токарный",
       "seconds": 4,
       "price": 170,
       "inputs": [
@@ -396,7 +396,7 @@
     "end": {
       "name": "Промышленные компоненты",
       "tier": 5,
-      "machine": "Токарный станок",
+      "machine": "Токарный",
       "seconds": 6,
       "price": 1030,
       "inputs": [
@@ -434,6 +434,31 @@
       "Сборщик",
       12000,
       12
+    ],
+    [
+      "Печь II",
+      12500,
+      10
+    ],
+    [
+      "Пресс II",
+      17500,
+      8
+    ],
+    [
+      "Токарный II",
+      20000,
+      8
+    ],
+    [
+      "Сборщик II",
+      30000,
+      12
+    ],
+    [
+      "Сборка 4 в 1",
+      36000,
+      30
     ]
   ],
   "research": {
@@ -1652,5 +1677,107 @@
       18000,
       1000
     ]
-  ]
+  ],
+  "infrastructure": [
+    [
+      "Лента",
+      100
+    ],
+    [
+      "Делитель",
+      500
+    ],
+    [
+      "Слияние",
+      600
+    ],
+    [
+      "Фильтр",
+      800
+    ],
+    [
+      "Буфер",
+      1200
+    ],
+    [
+      "Эстакада",
+      150
+    ],
+    [
+      "Тоннель",
+      200
+    ]
+  ],
+  "alternatives": {
+    "body4": {
+      "result": "body",
+      "machine": "Сборка 4 в 1",
+      "seconds": 10,
+      "output": 1,
+      "inputs": [
+        "fe",
+        "k",
+        "al",
+        "fix"
+      ],
+      "tech": [
+        "prod.multi",
+        "mat.steel",
+        "mat.aluminum",
+        "prod.lathe",
+        "mat.sheet"
+      ]
+    }
+  },
+  "balance": {
+    "stepUs": 50000,
+    "daySteps": 14400,
+    "refundPercent": 70,
+    "researchRefundPercent": 50,
+    "gridStep": 25,
+    "gridBaseCost": 5000,
+    "gridCostStep": 2500,
+    "energyDivisor": 6000000,
+    "furnacePower": 0.9,
+    "boostTariff": 12,
+    "boostPower": 2.5,
+    "efficientBoost": 2.3,
+    "dualSingle": 1.75,
+    "dualBoth": 2.2,
+    "savePower1": 0.95,
+    "savePower2": 0.9,
+    "savePower3": 0.85,
+    "supplyDelay": 15,
+    "supplyDelay2": 10,
+    "supplyDelay4": 5,
+    "tripBase": 100,
+    "tripUnit": 2,
+    "transferTicks": 10,
+    "truckLimit": 60,
+    "dockLimit": 120,
+    "buffer": 40,
+    "bufferPlus": 50,
+    "bufferMax": 60,
+    "machineCap": 10,
+    "bonusEvery": 10,
+    "central": 200,
+    "decentral": 125,
+    "science2": 110,
+    "science3": 125,
+    "science4": 150,
+    "labRate": 90,
+    "powerRate": 90,
+    "mountRate": 95,
+    "unifyRate": 85,
+    "routeRate": 85,
+    "junctionRate": 90,
+    "rollers": 10,
+    "drive": 10,
+    "speed": 15,
+    "main": 15,
+    "cycleBonus": 10,
+    "boostPct": 150,
+    "shortTunnel": 6,
+    "longTunnel": 9
+  }
 }
