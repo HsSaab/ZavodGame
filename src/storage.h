@@ -11,8 +11,46 @@ inline uint32_t checksum(const char *buf, size_t len) {
     c = (c ^ uint8_t(buf[i])) * 16777619;
   return c;
 }
+// Контракт v0.3.0. Несовместимая ABI должна остановить сборку до записи слотов.
+static_assert(sizeof(Data) == 8696 && sizeof(Node) == 256 && sizeof(Report) == 456);
+static_assert(TechCount == 86 && recipeCount == 26 && L == 864);
+
+inline bool validCrossings(const Factory &f) {
+  array<bool, L> seen{};
+  for (int root = 0; root < N; ++root) {
+    const auto &start = f.b[root];
+    if (start.span != root || !start.kind) continue;
+    int level = start.kind == Bridge ? N : 2*N;
+    int i = root;
+    for (int count = 0;; ++count) {
+      const auto &v = f.b[i];
+      if (seen[i] || v.kind != start.kind || v.span != root || v.dir != start.dir)
+        return false;
+      seen[i] = true;
+      if (v.link == -1) {
+        if (count < 2 || i >= N) return false;
+        break;
+      }
+      int next = nextCell(i, v.dir);
+      if (next < 0 || (v.link != next + level && v.link != next) ||
+          (i != root && i < N)) return false;
+      i = v.link;
+    }
+  }
+  for (int i = 0; i < L; ++i) {
+    const auto &v = f.b[i];
+    if (!v.kind) continue;
+    if (v.kind == Bridge || v.kind == Tunnel) {
+      if (!seen[i]) return false;
+    } else if (i >= N || v.span != -1 || v.link != -1)
+      return false;
+  }
+  return true;
+}
+
 inline bool valid(const Factory &f) {
-  if (f.tier < 1 || f.tier > 5 || f.day < 0 || f.day > 100000 || f.tick < 0 ||
+  if (f.b.size() != L || (f.prevSpeed != 1 && f.prevSpeed != 2 && f.prevSpeed != 4) ||
+      f.tier < 1 || f.tier > 5 || f.day < 0 || f.day > 100000 || f.tick < 0 ||
       f.tick > DAY || f.closed != (f.tick == DAY) ||
       !std::memchr(f.company, 0, sizeof f.company) ||
       !(f.zoom >= .75 && f.zoom <= 2.5) ||
@@ -25,9 +63,16 @@ inline bool valid(const Factory &f) {
   for (auto &job : f.jobs)
     if (job.id < -1 || job.id > GO)
       return false;
-  for (auto &d : f.docks) {
+  for (int i = 0; i < 10; ++i) {
+    const auto &d = f.docks[i];
     if (d.stock < 0 || d.stock > 120 || d.truck < 0 || d.truck > 60 ||
         d.qty < 0 || d.qty > 60 || d.raw < 1 || d.raw > 7)
+      return false;
+    if (i < 5 ? (d.stock + d.truck > 120 || d.qty != 0)
+              : (d.stock + d.qty > 120 || d.truck > d.qty ||
+                 (d.truck == 0) != (d.qty == 0)))
+      return false;
+    if (d.truck && (d.timer <= 0 || d.wait || !d.built))
       return false;
     for (int k : d.cargo)
       if (k < 0 || k > 32)
@@ -60,12 +105,15 @@ inline bool valid(const Factory &f) {
       if (unsigned(q.item) > 32 || unsigned(q.count) > 60 ||
           (!q.item) != (!q.count))
         return false;
-    for (auto &c : v.ch)
+    for (auto &c : v.ch) {
+      if (unsigned(c.state) > 6 || (c.run && (c.left <= 0 || c.left > c.total)))
+        return false;
       for (int r : {c.pin, c.last, c.run})
         if (unsigned(r) > recipeCount)
           return false;
+    }
   }
-  return true;
+  return validCrossings(f);
 }
 inline bool readGame(fs::path p, Factory &out) {
   std::ifstream in(p, std::ios::binary);
@@ -95,7 +143,7 @@ inline bool readGame(fs::path p, Factory &out) {
   return true;
 }
 inline bool storeGame(fs::path p, const Factory &f) {
-  if (!valid(f))
+  if (!valid(f) || f.log.size() != size_t(f.day + f.closed))
     return false;
   std::error_code ec;
   fs::create_directories(p.parent_path(), ec);
@@ -114,8 +162,10 @@ inline bool storeGame(fs::path p, const Factory &f) {
     out.write((const char *)f.log.data(), f.log.size() * sizeof(Report));
   out.close();
   Factory verify;
-  if (!out || !readGame(temp, verify))
-    return false;
-  fs::rename(temp, p, ec);
-  return !ec;
+  if (out && readGame(temp, verify)) {
+    fs::rename(temp, p, ec);
+    if (!ec) return true;
+  }
+  fs::remove(temp, ec);
+  return false;
 }

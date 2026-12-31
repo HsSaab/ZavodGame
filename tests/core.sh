@@ -8,3 +8,5 @@ if [[ "${SANITIZE:-0}" == 1 ]]; then
 fi
 "${CXX:-g++}" "${flags[@]}" tests/core.cpp -o build/core/check
 (cd build/core && ./check)
+"${CXX:-g++}" "${flags[@]}" tests/storage.cpp -o build/core/storage
+(cd build/core && ./storage)
